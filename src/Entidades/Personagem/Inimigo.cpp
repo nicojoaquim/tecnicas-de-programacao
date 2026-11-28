@@ -1,13 +1,30 @@
-#include"Inimigo.h"
-CMD::Entidades::Personagens::Inimigo::Inimigo():Personagem(),agresividade(1)
+#include "Inimigo.h"
+
+CMD::Entidades::Personagens::Inimigo::Inimigo():
+    Personagem(),
+    agresividade(1)
 {
+}
 
+CMD::Entidades::Personagens::Inimigo::~Inimigo()
+{
 }
-CMD::Entidades::Personagens::Inimigo::~Inimigo(){
 
+void CMD::Entidades::Personagens::Inimigo::salvarDataBuffer() {
+    Personagem::salvarDataBuffer();
+    buffer << "Inimigo\n"
+           << agresividade << "\n";
 }
-/*
-void Inimigo::salvarDataBuffer(){
-    buffer << getCoord().x << getCoord().y <<num_vida<<agresividade;
+
+void CMD::Entidades::Personagens::Inimigo::carregarDataBuffer() {
+    Personagem::carregarDataBuffer();
+
+    std::string str;
+    buffer >> str;
+    if (str != std::string("Inimigo")) {
+        std::cerr << "erro: dados inválidos em Inimigo::carregarDataBuffer()" << std::endl;
+        return;
+    }
+
+    buffer >> agresividade;
 }
-*/

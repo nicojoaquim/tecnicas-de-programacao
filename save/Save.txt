@@ -1,0 +1,30 @@
+#0
+Entidade
+0
+534.286 944
+0 0
+Personagem
+6
+1
+Jogador
+0
+1
+
+0
+0
+0
+#0
+Entidade
+0
+332.105 864
+0 0
+Personagem
+6
+1
+Jogador
+0
+2
+
+0
+0
+0

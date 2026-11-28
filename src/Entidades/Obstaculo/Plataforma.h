@@ -20,6 +20,9 @@ namespace CMD{
                 void acao();
                 void salvar();
                 void carregar();
+            protected:
+                void salvarDataBuffer();
+                void carregarDataBuffer();
             };
         }
     }

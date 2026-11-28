@@ -8,10 +8,10 @@ using sf::Vector2f;
 using sf::Sprite;
 
 CMD::Entidades::Entidade::Entidade():
-    //buffer(std::cout),
     buffer(),
     velocidade({0,0}),
-    dinamico(false)
+    dinamico(false),
+    deve_salvar(true)
 {
 }
 
@@ -124,11 +124,16 @@ const float CMD::Entidades::Entidade::getLargura() const {
 const float CMD::Entidades::Entidade::getAltura() const {
     return getTamanho().y;
 }
+
 void CMD::Entidades::Entidade::setDinamico(bool dim) {
     dinamico = dim;
 }
 const bool CMD::Entidades::Entidade::getDinamico() const {
     return dinamico;
+}
+
+const bool CMD::Entidades::Entidade::deveSalvar() const {
+    return deve_salvar;
 }
 
 void CMD::Entidades::Entidade::mover(sf::Vector2f movimento) {

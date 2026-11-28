@@ -16,7 +16,6 @@ namespace CMD{
                 bool escalaInicializada;
                 bool crescendo;
                 std::map<Personagens::Jogador*, float> cooldownDano;//um cooldown para os jogadores
-                //E melhor ainda já que talvez isso acabe com um requisido
 
             public:
                 Cogumelo();
@@ -26,6 +25,9 @@ namespace CMD{
                 void salvar();
                 void carregar();
                 void acao();
+            protected:
+                void salvarDataBuffer();
+                void carregarDataBuffer();
             };
         }
     }

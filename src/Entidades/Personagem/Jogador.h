@@ -30,6 +30,7 @@ namespace CMD
                 void executar();
                 void salvar();
                 void carregar();
+                void carregar(std::ifstream& arquivo);
                 void mover(); // Sobrecarga do método de Entidade: mover(Vector2f)
                 void setPegajoso(bool estado);
                 void receberDanoDeInimigo(int dano, const sf::Vector2f posicaoInimigo);

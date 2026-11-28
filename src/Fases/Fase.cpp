@@ -95,20 +95,38 @@ void CMD::Fases::Fase::executarEntidades() {
 
 void CMD::Fases::Fase::salvarEntidades() {
     Listas::Lista<Entidades::Entidade>::Iterador it;
-    pJog1->salvar();return; // TEMPORARIO
+    std::ifstream in;
+    std::ofstream out;
+    // Limpar arquivos - https://en.cppreference.com/cpp/io/ios_base/openmode
+    // app: cursor ao final do arquivo a cada escrita
+    // trunc: excluir conteúdo do arquivo ao abrir
+    out.open("save/Jogador.txt", std::ios::trunc); out.close();
+    //out.open("save/Projetil.txt", std::ios::trunc); out.close();
     for (it = lista_ents.inicio(); it != lista_ents.fim(); ++it) {
-        if (*it != NULL)
+        if (*it != NULL && (*it)->deveSalvar())
             (*it)->salvar();
     }
+    out.open("save/Save.txt", std::ios::trunc);
+    in.open("save/Jogador.txt");
+    out << in.rdbuf();
+    in.close();
+    //in.open("save/Projetil.txt");
+    //out << in.rdbuf();
+    //in.close();
+    out.close();
+    std::cout << "Salvou" << std::endl;
 }
 
 void CMD::Fases::Fase::carregarEntidades() {
-    Listas::Lista<Entidades::Entidade>::Iterador it;
-    pJog1->carregar();return; // TEMPORARIO
-    for (it = lista_ents.inicio(); it != lista_ents.fim(); ++it) {
-        if (*it != NULL)
-            (*it)->carregar();
-    }
+//    Listas::Lista<Entidades::Entidade>::Iterador it;
+//    for (it = lista_ents.inicio(); it != lista_ents.fim(); ++it) {
+//        if (*it != NULL)
+//            (*it)->carregar();
+//    }
+    std::ifstream arquivo("save/Jogador.txt");
+    pJog1->carregar(arquivo);
+    pJog2->carregar(arquivo);
+    std::cout << "Carregou" << std::endl;
 }
 
 // void CMD::Fases::Fase::atualizarAlvosBruxas() {
@@ -357,12 +375,14 @@ void CMD::Fases::Fase::criarCenario() {
                 pChao = new Entidades::Chao(tipo);
                 pChao->getFig()->setScale(escala, escala);
                 pChao->setPosicao(tilemap.getCentroTile(pos));
+                pChao->setDinamico(true);
                 // Incluir chão na lista de entidades
                 lista_ents.incluir(static_cast<Entidades::Entidade*>(pChao));
                 GC.incluirChao(pChao);
             }
+            // Usado para teste
+            /*
             else if (tipo == INVALIDO) {
-                /// TODO TEMPORÁRIO
                 pChao = new Entidades::Chao(CPU2);
                 sf::Texture* pT = new sf::Texture;
                 pT->loadFromFile("assets/imagens/retro-lines.png", sf::IntRect(96, 64, 16, 16));
@@ -372,9 +392,10 @@ void CMD::Fases::Fase::criarCenario() {
                 lista_ents.incluir(static_cast<Entidades::Entidade*>(pChao));
                 GC.incluirChao(pChao);
             }
+            */
             else {
-                std::cerr << "Nenhum tipo além de chão implementado em Fase::criarCenario"
-                          << ", " << tipo
+                std::cerr << "Tipo não implementado em Fase::criarCenario"
+                          << ": " << tipo
                           << std::endl;
             }
         }

@@ -68,6 +68,28 @@ void CMD::Entidades::Obstaculos::Plataforma::obstaculizar(Personagens::Jogador *
     }
 }
 
+void CMD::Entidades::Obstaculos::Plataforma::salvarDataBuffer() {
+    Entidades::Obstaculos::Obstaculo::salvarDataBuffer();
+    buffer << "Plataforma\n"
+           << altura << "\n"
+           << posicaoInicial.x << " " << posicaoInicial.y << "\n"
+           << posicaoInicialDefinida << "\n";
+}
+
+void CMD::Entidades::Obstaculos::Plataforma::carregarDataBuffer() {
+    Entidades::Obstaculos::Obstaculo::carregarDataBuffer();
+    std::string str;
+    buffer >> str;
+    if (str != std::string("Plataforma")) {
+        std::cerr << "erro: dados inválidos em Plataforma::carregarDataBuffer()" << std::endl;
+        return;
+    }
+
+    buffer >> altura;
+    buffer >> posicaoInicial.x >> posicaoInicial.y;
+    buffer >> posicaoInicialDefinida;
+}
+
 void CMD::Entidades::Obstaculos::Plataforma::salvar() {
 
 }

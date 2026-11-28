@@ -26,12 +26,39 @@ void CMD::Entidades::Projetil::executar() {
     mover();
 }
 
-void CMD::Entidades::Projetil::salvar() {
+void CMD::Entidades::Projetil::salvarDataBuffer() {
+    Entidade::salvarDataBuffer();
 
+    buffer << "Projetil\n"
+           << ativo << "\n";
+}
+
+void CMD::Entidades::Projetil::carregarDataBuffer() {
+    Entidade::carregarDataBuffer();
+
+    std::string str;
+    buffer >> str;
+    if (str != std::string("Projetil")) {
+        std::cerr << "erro: dados inválidos em Projetil::carregarDataBuffer()" << std::endl;
+        return;
+    }
+
+    buffer >> ativo;
+}
+
+void CMD::Entidades::Projetil::salvar() {
+    std::ofstream arquivo("save/Projetil.txt", std::ios::out | std::ios::app);
+    if (!arquivo) {
+        std::cerr << "erro ao salvar arquivo em Projetil::salvar()" << std::endl;
+    }
+
+    buffer.clear();
+    Projetil::salvarDataBuffer();
+    arquivo << buffer.str();
+    arquivo.close();
 }
 
 void CMD::Entidades::Projetil::carregar() {
-
 }
 
 void CMD::Entidades::Projetil::mover() {
@@ -81,7 +108,7 @@ void CMD::Entidades::Projetil::desativar() {
     setV(sf::Vector2f(0.f, 0.f));
 }
 
-bool CMD::Entidades::Projetil::estaAtivo() const {
+const bool CMD::Entidades::Projetil::estaAtivo() const {
     return ativo;
 }
 
@@ -92,24 +119,3 @@ void CMD::Entidades::Projetil::perfurar(Personagens::Jogador* pJ){
     pJ->operator--();
     desativar();
 }
-// const sf::Vector2f CMD::Entidades::Projetil::getV() const{
-//     return velocidade;
-// }
-// void CMD::Entidades::Projetil::setV(const sf::Vector2f v){
-//     velocidade = v;
-// }
-// void CMD::Entidades::Projetil::gravitar() {
-//     /*if (esta_no_chao)
-//       return;*/
-
-//     float dt = Gerenciador::Tempo::getSegundos(); // s
-//     float velocidade_max = 1200.f; // pixel/s
-//     float aceleracao = 1200.f; // pixel/s²
-
-//     velocidade.y += aceleracao*dt;
-
-//     if(velocidade.y > velocidade_max)
-//         velocidade.y = velocidade_max;
-
-//     getFig()->move({0,velocidade.y*dt});
-// }

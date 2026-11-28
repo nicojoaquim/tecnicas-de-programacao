@@ -13,7 +13,7 @@ using std::cerr;
 using std::endl;
 
 CMD::Entidades::Personagens::Jogador::Jogador():
-    Jogador(1, sf::String(""))
+    Jogador(1, sf::String("A"))
 {
 }
 
@@ -136,9 +136,8 @@ void CMD::Entidades::Personagens::Jogador::carregarDataBuffer() {
         return;
     }
 
-    int pontos_save, jogX;
-    buffer >> pontos_save;
-    buffer >> jogX;
+    buffer >> pontos;
+    buffer >> jogador;
 
     //int size_nome;
     //buffer >> size_nome;
@@ -146,19 +145,13 @@ void CMD::Entidades::Personagens::Jogador::carregarDataBuffer() {
     std::getline(buffer, str);
     nome.setString(sf::String(str));
 
-    bool b;
-    buffer >> b;
-    recuando = b;
-    buffer >> b;
-    pegajoso = b;
-
-    float tempo;
-    buffer >> tempo;
-    tempoInvulneravel = tempo;
+    buffer >> recuando;
+    buffer >> pegajoso;
+    buffer >> tempoInvulneravel;
 }
 
 void CMD::Entidades::Personagens::Jogador::salvar() {
-    std::ofstream arquivo("save/Jogador.txt");//, std::ios::out | std::ios::trunc);
+    std::ofstream arquivo("save/Jogador.txt", std::ios::app);
     if (!arquivo) {
         std::cerr << "erro ao salvar arquivo em Jogador::salvar()" << std::endl;
     }
@@ -166,37 +159,32 @@ void CMD::Entidades::Personagens::Jogador::salvar() {
     buffer.clear();
     Jogador::salvarDataBuffer();
     arquivo << buffer.str();
+    arquivo.flush();
     arquivo.close();
 }
 
-void CMD::Entidades::Personagens::Jogador::carregar() {
-    std::ifstream arquivo("save/Jogador.txt");
-    if (!arquivo) {
-        std::cerr << "erro ao carregar arquivo em Jogador::carregar()" << std::endl;
-    }
+void CMD::Entidades::Personagens::Jogador::carregar() {}
+void CMD::Entidades::Personagens::Jogador::carregar(std::ifstream& arquivo) {
+    //std::ifstream arquivo("save/Jogador.txt");
+    //if (!arquivo) {
+        //std::cerr << "erro ao carregar arquivo em Jogador::carregar()" << std::endl;
+        //return;
+    //}
 
-    if (arquivo.get() != '#') { // Primeiro caractere
-        std::cerr << "erro: Jogador::carregar não recebeu dados válidos" << std::endl;
+    char c = 'X';
+    if (!arquivo.get(c) || c != '#') { // Primeiro caractere
+        std::cerr << "erro: Jogador::carregar não recebeu dados válidos"
+                  << "\ndados[0]: " << c << " " << arquivo.good()
+                  << std::endl;
+        //arquivo.close();
         return;
     }
-    //std::string linha;
-    //while (std::getline(arquivo, linha)) { buffer << linha << '\n'; }
-
-    //buffer.clear();
-    //buffer << arquivo.rdbuf();
-    //std::cout << buffer.str();
-    //std::istringstream str(buffer.str());
-
-    //int id;
-    //arquivo >> id;
-    //setId(id);
 
     buffer.clear();
     buffer << arquivo.rdbuf();
+    //arquivo.close();
 
     Jogador::carregarDataBuffer();
-
-    arquivo.close();
 }
 
 int & CMD::Entidades::Personagens::Jogador::operator++(){

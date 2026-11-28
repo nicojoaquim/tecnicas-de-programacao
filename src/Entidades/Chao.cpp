@@ -14,6 +14,8 @@ CMD::Entidades::Chao::Chao(Tile t = VAZIO):
     largura(0),
     altura(0)
 {
+    deve_salvar = false;
+
     if (tipo != VAZIO) {
         sf::Sprite* pSprite = new sf::Sprite;
         pSprite->setTexture(getTex());
@@ -79,11 +81,11 @@ void CMD::Entidades::Chao::executar() {
 }
 
 void CMD::Entidades::Chao::salvar() {
-
+    // Não salva
 }
 
 void CMD::Entidades::Chao::carregar() {
-
+    // Não é salvado, não carrega
 }
 
 const sf::Texture& CMD::Entidades::Chao::getTex() const {

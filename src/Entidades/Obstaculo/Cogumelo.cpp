@@ -81,6 +81,32 @@ void CMD::Entidades::Obstaculos::Cogumelo::obstaculizar(Personagens::Jogador *p)
     }
 }
 
+void CMD::Entidades::Obstaculos::Cogumelo::salvarDataBuffer() {
+    Entidades::Obstaculos::Obstaculo::salvarDataBuffer();
+    buffer << "Cogumelo\n"
+           << densidade << "\n"
+           << escalaInicial.x << " " << escalaInicial.y << "\n"
+           << fatorEscala << "\n"
+           << escalaInicializada << "\n"
+           << crescendo << "\n";
+}
+
+void CMD::Entidades::Obstaculos::Cogumelo::carregarDataBuffer() {
+    Entidades::Obstaculos::Obstaculo::carregarDataBuffer();
+    std::string str;
+    buffer >> str;
+    if (str != std::string("Cogumelo")) {
+        std::cerr << "erro: dados inválidos em Cogumelo::carregarDataBuffer()" << std::endl;
+        return;
+    }
+
+    buffer >> densidade;
+    buffer >> escalaInicial.x >> escalaInicial.y;
+    buffer >> fatorEscala;
+    buffer >> escalaInicializada;
+    buffer >> crescendo;
+}
+
 void CMD::Entidades::Obstaculos::Cogumelo::salvar() {
 
 }

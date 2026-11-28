@@ -57,21 +57,3 @@ void CMD::Entidades::Personagens::Personagem::setNumVida(int vida) {
 void CMD::Entidades::Personagens::Personagem::operator--() {
     num_vida--;
 }
-// void CMD::Entidades::Personagens::Personagem::gravitar() {
-//     /*if (esta_no_chao)
-//       return;*/
-
-//     float dt = Gerenciador::Tempo::getSegundos(); // s
-//     float velocidade_max = 1200.f; // pixel/s
-//     float aceleracao = 1200.f; // pixel/s²
-
-//     velocidade.y += aceleracao*dt;
-
-//     if(velocidade.y > velocidade_max)
-//         velocidade.y = velocidade_max;
-
-//     getFig()->move({0,velocidade.y*dt});
-// }
-// void CMD::Entidades::Personagens::Personagem::setVy(float y) {
-//     velocidade.y = y;
-// }

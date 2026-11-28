@@ -18,6 +18,9 @@ namespace CMD{
                 virtual void carregar() = 0;
                 virtual void mover() = 0; // Sobrecarga
                 virtual void danificar(Jogador*pJog) = 0;
+            protected:
+                void salvarDataBuffer();
+                void carregarDataBuffer();
             };
         }
     }

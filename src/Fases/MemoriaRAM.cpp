@@ -56,7 +56,7 @@ void CMD::Fases::MemoriaRam::criarObst() {
     int numPlataforma = rand()%maxPlataformas;
     if (numPlataforma < 3)
         numPlataforma = 3;
-    for (i = 0; i < numPlataforma; i++) {
+    for (i = 0; i < (unsigned)numPlataforma; i++) {
         const unsigned int x = tilemap.getLargura()/2 > i
             ? tilemap.getLargura()/2 - i
             : 0;
@@ -64,7 +64,7 @@ void CMD::Fases::MemoriaRam::criarObst() {
     }
     if (numAbobora < 3)
         numAbobora = 3;
-    for (i = 0; i < numAbobora; i++)
+    for (i = 0; i < (unsigned)numAbobora; i++)
         criarAbobora({tilemap.getLargura()/3 + static_cast<unsigned int>(i), tilemap.getAltura()/3});
 }
 
