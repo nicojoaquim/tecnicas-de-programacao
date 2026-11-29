@@ -10,9 +10,7 @@
 #include <SFML/Window.hpp>
 
 CMD::Entidades::Chao::Chao(Tile t):
-    tipo(t),
-    largura(0),
-    altura(0)
+    tipo(t)
 {
     deve_salvar = true;
 
@@ -27,55 +25,7 @@ CMD::Entidades::Chao::~Chao() {
     if (tipo != VAZIO && getFig() != NULL)
         delete getFig();
 }
-/*
-void CMD::Entidades::Chao::inicializaChao(sf::Sprite* chao){
-    if(chao == NULL){
-        std::cerr << "nulidade em inicializar chao" << std::endl;
-        return;
-    }
-    atribuirSprite(chao);
-    tamanhoChao();
-}
 
-void CMD::Entidades::Chao::tamanhoChao(){
-    if(pFig == NULL){
-        std::cerr << "nulidade em tamanho chao" << std::endl;
-        return;
-    }
-    const sf::Texture* textura = pFig->getTexture();
-    if(textura == NULL){
-        std::cerr << "textura inexistente em tamanho chao" << std::endl;
-        return;
-    }
-
-    const sf::VideoMode modoVideo = sf::VideoMode::getDesktopMode();
-    const sf::Vector2u tamanhoJanela(modoVideo.width, modoVideo.height);
-    const sf::Vector2u tamanhoTile = textura->getSize();
-    if(tamanhoJanela.x == 0 || tamanhoJanela.y == 0
-        || tamanhoTile.x == 0 || tamanhoTile.y == 0){
-        std::cerr << "dimensao invalida em tamanho chao" << std::endl;
-        return;
-    }
-
-    const float tamanhoTileTela = std::min(
-        tamanhoJanela.x / 80.f,
-        tamanhoJanela.y / 45.f
-    );
-    const int quantidadeTiles = static_cast<int>(
-        std::ceil(tamanhoJanela.x / tamanhoTileTela)
-    );
-    const int quantidadeLinhas = 10;
-    pFig->setTextureRect(sf::IntRect( 0, 0,
-        quantidadeTiles * static_cast<int>(tamanhoTile.x),
-        quantidadeLinhas * static_cast<int>(tamanhoTile.y)));
-
-    const sf::FloatRect area = pFig->getLocalBounds();
-    pFig->setOrigin(area.width / 2.f, area.height / 2.f);
-    largura = tamanhoTileTela / static_cast<float>(tamanhoTile.x);
-    altura = tamanhoTileTela / static_cast<float>(tamanhoTile.y);
-    pFig->setScale(largura, altura);
-}
-*/
 void CMD::Entidades::Chao::executar() {
 
 }
@@ -88,14 +38,16 @@ void CMD::Entidades::Chao::carregar() {
 }
 
 void CMD::Entidades::Chao::salvarDataBuffer() {
-    buffer << "Chao\n" << static_cast<int>(tipo) << "\n";
     Entidade::salvarDataBuffer();
-    buffer << largura << "\n" << altura << "\n";
+    buffer << "Chao\n" << static_cast<int>(tipo) << "\n";
 }
 
 void CMD::Entidades::Chao::carregarDataBuffer() {
     std::string identificador;
     int tipoSalvo;
+
+    Entidade::carregarDataBuffer();
+
     buffer >> identificador >> tipoSalvo;
     if (identificador != "Chao"
         || tipoSalvo < RAM0 || tipoSalvo > CPU11) {
@@ -113,9 +65,6 @@ void CMD::Entidades::Chao::carregarDataBuffer() {
     } else {
         getFig()->setTexture(getTex());
     }
-
-    Entidade::carregarDataBuffer();
-    buffer >> largura >> altura;
 }
 
 const sf::Texture& CMD::Entidades::Chao::getTex() const {

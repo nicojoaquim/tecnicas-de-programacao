@@ -19,8 +19,6 @@ namespace CMD {
         {
         private:
             Tile tipo;
-            float largura;
-            float altura;
 
         public:
             Chao(Tile t = VAZIO);
