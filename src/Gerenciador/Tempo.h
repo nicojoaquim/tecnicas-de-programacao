@@ -13,6 +13,7 @@ namespace CMD
         public:
             static Tempo* getInstancia();
             static void reiniciarRelogio();
+            static void descartarTempoDecorrido();
             static const float getSegundos();
             // static const sf::Int64 getMicrosegundos();
 

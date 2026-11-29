@@ -14,6 +14,7 @@ CMD::Fases::AridoCPU::AridoCPU():
     maxBruxas(4),
     maxCogumelos(5)
 {
+    id = -2;
     criarAmbiente();
     criarInimigos();
     criarObst();
@@ -23,6 +24,66 @@ CMD::Fases::AridoCPU::AridoCPU():
 
 CMD::Fases::AridoCPU::~AridoCPU()
 {
+}
+
+void CMD::Fases::AridoCPU::executar() {
+    Event evento;
+    bool jogando;
+
+    criarCenario(); // Passa pelo tilemap carregando chão, teleportando jog etc
+
+    if (carregarAoIniciar) {
+        carregarAoIniciar = false;
+        carregarEntidades();
+    }
+    //if (faseSolicitada != 0)
+        //return;
+
+    jogando = true;
+    while (jogando && faseSolicitada == 0) {
+        // Marca o relógio para 0 e armazena
+        // tempo decorrido desde o último frame
+        pGT->reiniciarRelogio();
+
+        // Verificar eventos ocorridos desde o último frame
+        while (pGG->getEvento(evento)) {
+            if (evento.type == Event::Closed) {
+                pGG->fechar();
+                jogando = false;
+                return;
+            }
+            else if (evento.type == Event::KeyPressed
+                     && evento.key.code == Keyboard::Escape) {
+                // num_vida = 0;
+                jogando = false;
+                return;
+            }
+            else if (evento.type == Event::KeyPressed
+                     && evento.key.code == Keyboard::Comma) {
+                // Salvar
+                salvarEntidades();
+                pGT->descartarTempoDecorrido();
+            }
+            else if (evento.type == Event::KeyPressed
+                     && evento.key.code == Keyboard::Period) {
+                // Carregar
+                carregarEntidades();
+            }
+        }
+
+        //if (faseSolicitada != 0)
+            //break;
+
+        pGG->limpar();
+        executarEntidades();
+        GC.executar();
+        removerInimigosMortos();
+        if (GC.todosJogadoresMortos() || GC.todosInimigosMortos())
+            return;
+        desenhar();
+        desenharVidas();
+        pGG->renderizar();
+    }
 }
 
 void CMD::Fases::AridoCPU::criarInimigos()
@@ -46,44 +107,6 @@ void CMD::Fases::AridoCPU::criarInimigos()
     for(i = 0; i < numBruxa; i++)
         criarBruxa(espacos_possiveis_bruxa[i%5]);
 }
-void CMD::Fases::AridoCPU::executar() {
-    Event evento;
-    bool jogando;
-
-    criarCenario(); // Passa pelo tilemap carregando chão, teleportando jog etc
-
-    jogando = true;
-    while (jogando) {
-        // Marca o relógio para 0 e armazena
-        // tempo decorrido desde o último frame
-        pGT->reiniciarRelogio();
-
-        // Verificar eventos ocorridos desde o último frame
-        while (pGG->getEvento(evento)) {
-            if (evento.type == Event::Closed) {
-                pGG->fechar();
-                jogando = false;
-                return;
-            }
-            else if (evento.type == Event::KeyPressed
-                     && evento.key.code == Keyboard::Escape) {
-                // num_vida = 0;
-                jogando = false;
-                return;
-            }
-        }
-
-        pGG->limpar();
-        executarEntidades();
-        GC.executar();
-        removerInimigosMortos();
-        if (GC.todosJogadoresMortos() || GC.todosInimigosMortos())
-            return;
-        desenhar();
-        desenharVidas();
-        pGG->renderizar();
-    }
-}
 
 void CMD::Fases::AridoCPU::criarObst()
 {
@@ -93,6 +116,7 @@ void CMD::Fases::AridoCPU::criarObst()
 
     int numPlataforma = rand() % maxPlataformas;
     int numCogumelo = rand() % maxCogumelos;
+
     if(numPlataforma < 3)
         numPlataforma = 3;
     if(numCogumelo < 3)
@@ -115,7 +139,7 @@ void CMD::Fases::AridoCPU::criarObst()
 
 void CMD::Fases::AridoCPU::criarAmbiente()
 {
-    // Aqui que define o chão da fase
+    // Aqui que se define o chão da fase
     unsigned int i, j;
     // Paredes, chão e teto
     for (i = 14; i <= 33; i++)

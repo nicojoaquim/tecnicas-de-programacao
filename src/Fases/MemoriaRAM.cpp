@@ -14,13 +14,12 @@ CMD::Fases::MemoriaRam::MemoriaRam():
     maxOlhosVoadores(5),
     maxAboboras(5)
 {
+    id = -1;
     criarAmbiente();
     criarInimigos();
     criarObst();
     tilemap.incluir(JOG1, {2, 20});
     tilemap.incluir(JOG2, {5, 21});
-
-    criarCenario();
 }
 
 CMD::Fases::MemoriaRam::~MemoriaRam() {
@@ -48,20 +47,20 @@ void CMD::Fases::MemoriaRam::criarInimigos() {
 }
 
 void CMD::Fases::MemoriaRam::criarObst() {
+    unsigned int i;
     int numAbobora = rand()%maxAboboras;
     int numPlataforma = rand()%maxPlataformas;
-    if(numPlataforma < 3)
+    if (numPlataforma < 3)
         numPlataforma = 3;
-    for(int i = 0; i < numPlataforma; i++) {
-        const unsigned int x = tilemap.getLargura()/2 > static_cast<unsigned int>(i)
-            ? tilemap.getLargura()/2 - static_cast<unsigned int>(i)
+    for (i = 0; i < (unsigned)numPlataforma; i++) {
+        const unsigned int x = tilemap.getLargura()/2 > i
+            ? tilemap.getLargura()/2 - i
             : 0;
-        criarPlataforma({x,tilemap.getAltura()/4 + static_cast<unsigned int>(i)
-        });
+        criarPlataforma({x,tilemap.getAltura()/4 + i});
     }
-    if(numAbobora < 3)
+    if (numAbobora < 3)
         numAbobora = 3;
-    for(int i = 0; i < numAbobora; i++)
+    for (i = 0; i < (unsigned)numAbobora; i++)
         criarAbobora({tilemap.getLargura()/3 + static_cast<unsigned int>(i), tilemap.getAltura()/3});
 }
 
@@ -70,6 +69,12 @@ void CMD::Fases::MemoriaRam::executar() {
     bool jogando;
 
     criarCenario(); // Passa pelo tilemap carregando chão, teleportando jog etc
+    if (carregarAoIniciar) {
+        carregarAoIniciar = false;
+        carregarEntidades();
+    }
+    if (faseSolicitada != 0)
+        return;
 
     jogando = true;
     while (jogando) {
@@ -90,7 +95,22 @@ void CMD::Fases::MemoriaRam::executar() {
                 jogando = false;
                 return;
             }
+            else if (evento.type == Event::KeyPressed
+                     && evento.key.code == Keyboard::Comma) {
+                // Salvar
+                salvarEntidades();
+                pGT->descartarTempoDecorrido();
+                //pGG->fechar();
+                //jogando = false;
+            }
+            else if (evento.type == Event::KeyPressed
+                     && evento.key.code == Keyboard::Period) {
+                // Carregar
+                carregarEntidades();
+            }
         }
+        if (faseSolicitada != 0)
+            break;
 
         pGG->limpar();
         executarEntidades();
@@ -184,7 +204,3 @@ void CMD::Fases::MemoriaRam::criarAmbiente()
     }
     */
 }
-/*void CMD::Fases::MemoriaRam::executar()
-{
-
-}*/

@@ -8,9 +8,10 @@ using sf::Sprite;
 using std::cerr;
 using std::endl;
 CMD::Gerenciador::Grafico* CMD::Ente::pGG(NULL);
+int CMD::Ente::proximoId = 1;
 
 CMD::Ente::Ente():
-    id(0),
+    id(proximoId++),
     pGT()
 {
     pFig = NULL;
@@ -49,6 +50,8 @@ Sprite * CMD::Ente::getFig()
 void CMD::Ente::setId(int idO)
 {
     id = idO;
+    if (idO >= proximoId)
+        proximoId = idO + 1;
 }
 int CMD::Ente::getId()
 {

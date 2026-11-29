@@ -5,20 +5,25 @@
 #include <sstream>
 #include "organiza.h"
 
-namespace
+CMD::Ranking::Ranking(const std::string& caminho):
+    registros(),
+    caminhoArquivo(caminho)
 {
-    const char* ARQUIVO_RANKING = "save/ranking.txt";
 }
 
-std::vector<CMD::RegistroRanking> CMD::carregarRanking()
+CMD::Ranking::~Ranking()
 {
-    std::vector<RegistroRanking> registros;
+}
+
+void CMD::Ranking::carregar()
+{
+    registros.clear();
     errno = 0;
-    std::ifstream arquivo(ARQUIVO_RANKING);
+    std::ifstream arquivo(caminhoArquivo.c_str());
     if (!arquivo) {
         if (errno != ENOENT)
-            std::cerr << "Erro ao abrir " << ARQUIVO_RANKING << std::endl;
-        return registros;
+            std::cerr << "Erro ao abrir " << caminhoArquivo << std::endl;
+        return;
     }
 
     std::string linha;
@@ -45,7 +50,7 @@ std::vector<CMD::RegistroRanking> CMD::carregarRanking()
     }
 
     if (arquivo.bad())
-        std::cerr << "Erro ao ler " << ARQUIVO_RANKING << std::endl;
+        std::cerr << "Erro ao ler " << caminhoArquivo << std::endl;
 
     std::stable_sort(
         registros.begin(),
@@ -53,27 +58,42 @@ std::vector<CMD::RegistroRanking> CMD::carregarRanking()
         [](const RegistroRanking& primeiro, const RegistroRanking& segundo) {
             return primeiro.pontos > segundo.pontos;
         });
-    return registros;
 }
 
-bool CMD::salvarResultadoRanking(const std::string& nome, int pontos)
+bool CMD::Ranking::salvarResultado(const std::string& nome, int pontos)
 {
     if (nome.empty() || nome.find_first_of("|\r\n") != std::string::npos) {
         std::cerr << "Nome inválido para registrar no ranking" << std::endl;
         return false;
     }
 
-    std::ofstream arquivo(ARQUIVO_RANKING, std::ios::app);
+    std::ofstream arquivo(caminhoArquivo.c_str(), std::ios::app);
     if (!arquivo) {
-        std::cerr << "Erro ao abrir " << ARQUIVO_RANKING
+        std::cerr << "Erro ao abrir " << caminhoArquivo
                   << " para escrita" << std::endl;
         return false;
     }
 
     arquivo << pontos << '|' << nome << '\n';
     if (!arquivo) {
-        std::cerr << "Erro ao gravar em " << ARQUIVO_RANKING << std::endl;
+        std::cerr << "Erro ao gravar em " << caminhoArquivo << std::endl;
         return false;
     }
+
+    RegistroRanking registro;
+    registro.nome = nome;
+    registro.pontos = pontos;
+    registros.push_back(registro);
+    std::stable_sort(
+        registros.begin(),
+        registros.end(),
+        [](const RegistroRanking& primeiro, const RegistroRanking& segundo) {
+            return primeiro.pontos > segundo.pontos;
+        });
     return true;
+}
+
+const std::vector<CMD::RegistroRanking>& CMD::Ranking::getRegistros() const
+{
+    return registros;
 }

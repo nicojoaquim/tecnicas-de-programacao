@@ -22,6 +22,11 @@ void Tempo::reiniciarRelogio() {
     tempo = relogio.restart();
 }
 
+void Tempo::descartarTempoDecorrido() {
+    relogio.restart();
+    tempo = sf::Time::Zero;
+}
+
 const float Tempo::getSegundos() {
     return tempo.asSeconds();
 }

@@ -45,9 +45,6 @@ void CMD::Tilemap::calcularTileSize(sf::Vector2u tam_janela) {
         origem.x = 0;
         origem.y = (tam_janela.y - (tile_size * altura)) / 2.0f;
     }
-//    std::cout << "Tile_size: " << tile_size
-//              << "\nTamanho janela: " << tam_janela.x << " x " << tam_janela.y
-//              << std::endl;
 }
 
 void CMD::Tilemap::incluir(Tile tipo, sf::Vector2u pos) {

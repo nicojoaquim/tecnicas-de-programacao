@@ -19,6 +19,7 @@ namespace CMD{
                 float tempoDisparo;
                 const float intervaloDisparo;
                 Projetil* projetil;
+                int idProjetilSalvo;
                 Jogador* jogador1;
                 Jogador* jogador2;
             public:
@@ -26,13 +27,17 @@ namespace CMD{
                 ~Bruxa();
                 void executar();
                 void salvar();
+                void carregar();
                 void mover();
                 void danificar(Jogador*pJog);
                 void criarProjetil();
                 void setProjetil(Projetil* pProjetil);
+                int getIdProjetilSalvo() const;
                 void setAlvos(Jogador* pJog1, Jogador* pJog2);
             private:
                 void tapaMagico(Jogador*pJog);
+                void salvarDataBuffer();
+                void carregarDataBuffer();
             };
         }
     }
