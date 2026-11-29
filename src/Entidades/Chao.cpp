@@ -9,11 +9,13 @@
 
 #include <SFML/Window.hpp>
 
-CMD::Entidades::Chao::Chao(Tile t = VAZIO):
+CMD::Entidades::Chao::Chao(Tile t):
     tipo(t),
     largura(0),
     altura(0)
 {
+    deve_salvar = true;
+
     if (tipo != VAZIO) {
         sf::Sprite* pSprite = new sf::Sprite;
         pSprite->setTexture(getTex());
@@ -79,7 +81,41 @@ void CMD::Entidades::Chao::executar() {
 }
 
 void CMD::Entidades::Chao::salvar() {
+    salvarEmArquivo("save/Chao.txt");
+}
 
+void CMD::Entidades::Chao::carregar() {
+}
+
+void CMD::Entidades::Chao::salvarDataBuffer() {
+    buffer << "Chao\n" << static_cast<int>(tipo) << "\n";
+    Entidade::salvarDataBuffer();
+    buffer << largura << "\n" << altura << "\n";
+}
+
+void CMD::Entidades::Chao::carregarDataBuffer() {
+    std::string identificador;
+    int tipoSalvo;
+    buffer >> identificador >> tipoSalvo;
+    if (identificador != "Chao"
+        || tipoSalvo < RAM0 || tipoSalvo > CPU11) {
+        std::cerr << "erro: dados inválidos em Chao::carregarDataBuffer()"
+                  << std::endl;
+        buffer.setstate(std::ios::failbit);
+        return;
+    }
+
+    tipo = static_cast<Tile>(tipoSalvo);
+    if (getFig() == NULL) {
+        sf::Sprite* sprite = new sf::Sprite;
+        sprite->setTexture(getTex());
+        atribuirSprite(sprite);
+    } else {
+        getFig()->setTexture(getTex());
+    }
+
+    Entidade::carregarDataBuffer();
+    buffer >> largura >> altura;
 }
 
 const sf::Texture& CMD::Entidades::Chao::getTex() const {

@@ -26,17 +26,11 @@ CMD::Gerenciador::Colisoes::Colisoes():
     LPs(),
     LCs()
 {
-    LIs.clear();
-    LOs.clear();
-    LPs.clear();
-    LCs.clear();
+    limparEntidadesDaFase();
 }
 
 CMD::Gerenciador::Colisoes::~Colisoes() {
-    LIs.clear();
-    LOs.clear();
-    LPs.clear();
-    LCs.clear();
+    limparEntidadesDaFase();
 
 }
 
@@ -55,6 +49,13 @@ void CMD::Gerenciador::Colisoes::incluirJogador(Entidades::Personagens::Jogador*
 void CMD::Gerenciador::Colisoes::removerInimigo(
     Entidades::Personagens::Inimigo* inimigo) {
     LIs.erase(std::remove(LIs.begin(), LIs.end(), inimigo), LIs.end());
+}
+
+void CMD::Gerenciador::Colisoes::limparEntidadesDaFase() {
+    LIs.clear();
+    LOs.clear();
+    LPs.clear();
+    LCs.clear();
 }
 
 bool CMD::Gerenciador::Colisoes::todosJogadoresMortos() const {

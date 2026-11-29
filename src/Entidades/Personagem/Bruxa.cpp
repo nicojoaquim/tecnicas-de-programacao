@@ -19,6 +19,7 @@ CMD::Entidades::Personagens::Bruxa::Bruxa():
     tempoDisparo(0.f),
     intervaloDisparo(2.5f),
     projetil(NULL),
+    idProjetilSalvo(-1),
     jogador1(NULL),
     jogador2(NULL)
 {
@@ -45,9 +46,46 @@ void CMD::Entidades::Personagens::Bruxa::executar(){
     mover();
     criarProjetil();
 }
-void CMD::Entidades::Personagens::Bruxa::salvar(){
-    salvarDataBuffer();
+
+void CMD::Entidades::Personagens::Bruxa::salvar() {
+    salvarEmArquivo("save/Bruxa.txt");
 }
+
+void CMD::Entidades::Personagens::Bruxa::carregar() {
+
+}
+
+void CMD::Entidades::Personagens::Bruxa::salvarDataBuffer() {
+    Inimigo::salvarDataBuffer();
+    buffer << "Bruxa\n"
+           << forca << "\n"
+           << tempoParada << "\n"
+           << tempoParaMover << "\n"
+           << posicaoAlvo.x << " " << posicaoAlvo.y << "\n"
+           << estaSeMovendo << "\n"
+           << tempoDisparo << "\n"
+           << (projetil != NULL ? projetil->getId() : -1) << "\n";
+}
+
+void CMD::Entidades::Personagens::Bruxa::carregarDataBuffer() {
+    Inimigo::carregarDataBuffer();
+    std::string tipo;
+    buffer >> tipo;
+    if (tipo != "Bruxa") {
+        std::cerr << "erro: dados inválidos em Bruxa::carregarDataBuffer()"
+                  << std::endl;
+        buffer.setstate(std::ios::failbit);
+        return;
+    }
+
+    buffer >> forca >> tempoParada >> tempoParaMover
+           >> posicaoAlvo.x >> posicaoAlvo.y
+           >> estaSeMovendo >> tempoDisparo >> idProjetilSalvo;
+    projetil = NULL;
+    jogador1 = NULL;
+    jogador2 = NULL;
+}
+
 //em resumo ela escolhe uma posição e vai até lá e depois fica parada... susetivamente
 void CMD::Entidades::Personagens::Bruxa::mover() {
     const float dt = Gerenciador::Tempo::getSegundos();
@@ -144,6 +182,11 @@ void CMD::Entidades::Personagens::Bruxa::criarProjetil(){
 
 void CMD::Entidades::Personagens::Bruxa::setProjetil(Projetil* pProjetil) {
     projetil = pProjetil;
+    idProjetilSalvo = pProjetil != NULL ? pProjetil->getId() : -1;
+}
+
+int CMD::Entidades::Personagens::Bruxa::getIdProjetilSalvo() const {
+    return idProjetilSalvo;
 }
 
 void CMD::Entidades::Personagens::Bruxa::setAlvos(Jogador* pJog1,

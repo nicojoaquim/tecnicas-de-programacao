@@ -51,6 +51,7 @@ namespace CMD
             void incluirChao(Entidades::Chao* pc);
             void incluirJogador(Entidades::Personagens::Jogador* pJ);
             void removerInimigo(Entidades::Personagens::Inimigo* inimigo);
+            void limparEntidadesDaFase();
             bool todosJogadoresMortos() const;
             bool todosInimigosMortos() const;
         private:

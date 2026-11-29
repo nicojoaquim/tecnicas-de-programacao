@@ -26,6 +26,8 @@ namespace CMD
             Tilemap tilemap;
             Entidades::Personagens::Jogador* pJog1;
             Entidades::Personagens::Jogador* pJog2;
+            int faseSolicitada;
+            bool carregarAoIniciar;
             const int maxAranhasGigantes;
             const int maxPlataformas;
 
@@ -34,16 +36,21 @@ namespace CMD
             virtual ~Fase();
             virtual void executar() = 0; // Polimórfica
             void incluirJogador(Entidades::Personagens::Jogador* jogador);
+            int getFaseSolicitada() const;
+            void setCarregarAoIniciar(bool carregar);
 
         protected:
             virtual void criarInimigos() = 0;
             virtual void criarObst() = 0;
             void criarCenario();
             void executarEntidades();
+            void salvarEntidades();
+            void carregarEntidades();
             void desenhar();
             void removerInimigosMortos();
             void atualizarAlvosBruxas();
             void desenharVidas();
+            void incluirEntidadeCarregada(Entidades::Entidade* entidade);
 
             void criarAranhaGigante(sf::Vector2u pos);
             void criarOlhoVoador(sf::Vector2u pos);

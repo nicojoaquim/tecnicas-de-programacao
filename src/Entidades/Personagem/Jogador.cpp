@@ -3,7 +3,6 @@
 #include "Inimigo.h"
 #include "../../Gerenciador/Tempo.h"
 #include "../../Gerenciador/Grafico.h"
-#include "../../Tilemap.h"
 
 #include <SFML/Window/Keyboard.hpp>
 #include "../../organiza.h"
@@ -14,7 +13,7 @@ using std::cerr;
 using std::endl;
 
 CMD::Entidades::Personagens::Jogador::Jogador():
-    Jogador(1, sf::String(""))
+    Jogador(1, sf::String("A"))
 {
 }
 
@@ -114,8 +113,77 @@ void CMD::Entidades::Personagens::Jogador::executar() {
     mover();
 }
 
-void CMD::Entidades::Personagens::Jogador::salvar() {
+void CMD::Entidades::Personagens::Jogador::salvarDataBuffer() {
+    Personagem::salvarDataBuffer();
+    buffer << "Jogador\n"
+           << pontos << "\n"
+           << jogador << "\n"
+           //<< nome.getString().getSize() << "\n"
+           << nome.getString().toAnsiString() << "\n"
+           << recuando << "\n"
+           << pegajoso << "\n"
+           << tempoInvulneravel << "\n";
+}
 
+void CMD::Entidades::Personagens::Jogador::carregarDataBuffer() {
+    Personagem::carregarDataBuffer();
+    std::cout << "Leitura do jogador\n";
+
+    std::string str;
+    buffer >> str;
+    if (str != std::string("Jogador")) {
+        std::cerr << "erro: dados inválidos em Jogador::carregarDataBuffer()" << std::endl;
+        buffer.setstate(std::ios::failbit);
+        return;
+    }
+
+    buffer >> pontos;
+    buffer >> jogador;
+
+    //int size_nome;
+    //buffer >> size_nome;
+    str.clear();
+    std::getline(buffer, str);
+    std::getline(buffer, str);
+    nome.setString(sf::String(str));
+
+    buffer >> recuando;
+    buffer >> pegajoso;
+    buffer >> tempoInvulneravel;
+}
+
+void CMD::Entidades::Personagens::Jogador::salvar() {
+    salvarEmArquivo("save/Jogador.txt");
+}
+
+void CMD::Entidades::Personagens::Jogador::carregar() {}
+void CMD::Entidades::Personagens::Jogador::carregar(std::ifstream& arquivo) {
+    std::string linha;
+    std::istringstream tamanhoStream;
+    std::size_t tamanho;
+    char extra;
+    if (!std::getline(arquivo, linha)) {
+        std::cerr << "erro: não há registro para carregar em Jogador::carregar()"
+                  << std::endl;
+        return;
+    }
+
+    tamanhoStream.str(linha);
+    if (!(tamanhoStream >> tamanho) || (tamanhoStream >> extra)
+        || tamanho > 16 * 1024 * 1024) {
+        std::cerr << "erro: tamanho inválido em Jogador::carregar()" << std::endl;
+        return;
+    }
+
+    std::string dados(tamanho, '\0');
+    if (tamanho > 0)
+        arquivo.read(&dados[0], static_cast<std::streamsize>(tamanho));
+    if (!arquivo) {
+        std::cerr << "erro: registro incompleto em Jogador::carregar()" << std::endl;
+        return;
+    }
+
+    carregarDados(dados);
 }
 
 int & CMD::Entidades::Personagens::Jogador::operator++(){
@@ -124,6 +192,10 @@ int & CMD::Entidades::Personagens::Jogador::operator++(){
 
 void CMD::Entidades::Personagens::Jogador::setPegajoso(bool estado) {
     pegajoso = estado;
+}
+
+int CMD::Entidades::Personagens::Jogador::getJogador() const {
+    return jogador;
 }
 
 void CMD::Entidades::Personagens::Jogador::receberDanoDeInimigo(
@@ -161,22 +233,20 @@ void CMD::Entidades::Personagens::Jogador::setJogador(int jogadorX) {
 void CMD::Entidades::Personagens::Jogador::mover() {
     sf::Vector2f dv(0, 0);
     float dt = Gerenciador::Tempo::getSegundos();
-    float ts = Tilemap::getTileSize();
     tempoInvulneravel = std::max(0.f, tempoInvulneravel - dt);
     const bool movimentoLento = pegajoso;
     pegajoso = false;
 
-    const float aceleracaoHorizontal = movimentoLento ? 4*ts : 16*ts;
-    const float velocidadeMaximaChao = movimentoLento ? 2*ts : 8*ts;
-    const float velocidadeMaximaAr = movimentoLento ? 3.6*ts : 10*ts;
+    const float aceleracaoHorizontal = movimentoLento ? 100.f : 800.f;
+    const float velocidadeMaximaChao = movimentoLento ? 75.f : 400.f;
+    const float velocidadeMaximaAr = movimentoLento ? 90.f : 500.f;
 
     const Keyboard::Key teclaPular = (jogador == 1) ? Keyboard::Up : Keyboard::W;
     const Keyboard::Key teclaEsquerda = (jogador == 1) ? Keyboard::Left : Keyboard::A;
     const Keyboard::Key teclaDireita = (jogador == 1) ? Keyboard::Right : Keyboard::D;
 
     if (esta_no_chao && Keyboard::isKeyPressed(teclaPular)) {
-            // velocidade.y -= 900.;
-            velocidade.y -= 10*Tilemap::getTileSize();
+            velocidade.y -= 900.;
             esta_no_chao = false;
     }
 

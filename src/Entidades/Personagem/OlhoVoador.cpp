@@ -36,9 +36,41 @@ void CMD::Entidades::Personagens::OlhoVoador::executar(){
         getFig()->scale(-1.f, 1.f);
     }
 }
-void CMD::Entidades::Personagens::OlhoVoador::salvar(){
-    salvarDataBuffer();
+
+void CMD::Entidades::Personagens::OlhoVoador::salvar() {
+    salvarEmArquivo("save/OlhoVoador.txt");
 }
+
+void CMD::Entidades::Personagens::OlhoVoador::carregar() {
+
+}
+
+void CMD::Entidades::Personagens::OlhoVoador::salvarDataBuffer() {
+    Inimigo::salvarDataBuffer();
+    buffer << "OlhoVoador\n"
+           << tamanho << "\n"
+           << indoParaFrente << "\n"
+           << mudou_direcao << "\n"
+           << tempoSen << "\n"
+           << yBase << "\n"
+           << yBaseInicializada << "\n";
+}
+
+void CMD::Entidades::Personagens::OlhoVoador::carregarDataBuffer() {
+    Inimigo::carregarDataBuffer();
+    std::string tipo;
+    buffer >> tipo;
+    if (tipo != "OlhoVoador") {
+        std::cerr << "erro: dados inválidos em OlhoVoador::carregarDataBuffer()"
+                  << std::endl;
+        buffer.setstate(std::ios::failbit);
+        return;
+    }
+
+    buffer >> tamanho >> indoParaFrente >> mudou_direcao
+           >> tempoSen >> yBase >> yBaseInicializada;
+}
+
 void CMD::Entidades::Personagens::OlhoVoador::mover(){
     const Vector2u janela = pGG->getTamanhoJanela();
     const sf::FloatRect limites = getFig()->getGlobalBounds();

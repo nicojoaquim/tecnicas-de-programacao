@@ -13,6 +13,9 @@ namespace CMD
 
     class Ente
     {
+    private:
+        static int proximoId;
+
     protected:
         int id;
         static Gerenciador::Grafico* pGG;
