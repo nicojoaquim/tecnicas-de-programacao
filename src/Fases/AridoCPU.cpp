@@ -22,7 +22,8 @@ CMD::Fases::AridoCPU::AridoCPU():
 }
 
 CMD::Fases::AridoCPU::~AridoCPU()
-{}
+{
+}
 
 void CMD::Fases::AridoCPU::criarInimigos()
 {
@@ -33,16 +34,54 @@ void CMD::Fases::AridoCPU::criarInimigos()
 
     int numAranha = rand() % maxAranhasGigantes;
     int numBruxa = rand() % maxBruxas;
+
     if(numAranha < 3)
         numAranha = 3;
     if(numBruxa < 3)
         numBruxa = 3;
 
-    for(int i = 0; i < numAranha; i++)
+    int i;
+    for(i = 0; i < numAranha; i++)
         criarAranhaGigante({tilemap.getLargura()/2-i, 0});
-
-    for(int i = 0; i < numBruxa; i++) {
+    for(i = 0; i < numBruxa; i++)
         criarBruxa(espacos_possiveis_bruxa[i%5]);
+}
+void CMD::Fases::AridoCPU::executar() {
+    Event evento;
+    bool jogando;
+
+    criarCenario(); // Passa pelo tilemap carregando chão, teleportando jog etc
+
+    jogando = true;
+    while (jogando) {
+        // Marca o relógio para 0 e armazena
+        // tempo decorrido desde o último frame
+        pGT->reiniciarRelogio();
+
+        // Verificar eventos ocorridos desde o último frame
+        while (pGG->getEvento(evento)) {
+            if (evento.type == Event::Closed) {
+                pGG->fechar();
+                jogando = false;
+                return;
+            }
+            else if (evento.type == Event::KeyPressed
+                     && evento.key.code == Keyboard::Escape) {
+                // num_vida = 0;
+                jogando = false;
+                return;
+            }
+        }
+
+        pGG->limpar();
+        executarEntidades();
+        GC.executar();
+        removerInimigosMortos();
+        if (GC.todosJogadoresMortos() || GC.todosInimigosMortos())
+            return;
+        desenhar();
+        desenharVidas();
+        pGG->renderizar();
     }
 }
 
@@ -153,44 +192,5 @@ void CMD::Fases::AridoCPU::criarAmbiente()
             tilemap.incluir(VAZIO, {i+5, j+4});
             tilemap.incluir(VAZIO, {i+8, j+3});
         }
-    }
-}
-
-void CMD::Fases::AridoCPU::executar() {
-    Event evento;
-    bool jogando;
-
-    criarCenario(); // Passa pelo tilemap carregando chão, teleportando jog etc
-
-    jogando = true;
-    while (jogando) {
-        // Marca o relógio para 0 e armazena
-        // tempo decorrido desde o último frame
-        pGT->reiniciarRelogio();
-
-        // Verificar eventos ocorridos desde o último frame
-        while (pGG->getEvento(evento)) {
-            if (evento.type == Event::Closed) {
-                pGG->fechar();
-                jogando = false;
-                return;
-            }
-            else if (evento.type == Event::KeyPressed
-                     && evento.key.code == Keyboard::Escape) {
-                // num_vida = 0;
-                jogando = false;
-                return;
-            }
-        }
-
-        pGG->limpar();
-        executarEntidades();
-        GC.executar();
-        removerInimigosMortos();
-        if (GC.todosJogadoresMortos() || GC.todosInimigosMortos())
-            return;
-        desenhar();
-        desenharVidas();
-        pGG->renderizar();
     }
 }

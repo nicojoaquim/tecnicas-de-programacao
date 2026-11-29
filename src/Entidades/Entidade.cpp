@@ -9,7 +9,7 @@ using sf::Vector2f;
 using sf::Sprite;
 
 CMD::Entidades::Entidade::Entidade():
-    buffer(std::cout),
+    buffer(),
     velocidade({0,0}),
     dinamico(false)
 {
@@ -33,7 +33,9 @@ void CMD::Entidades::Entidade::atribuirSprite(Sprite* Fig) {
 }
 
 void CMD::Entidades::Entidade::salvarDataBuffer(){
-    buffer << getX() << " " << getY();
+    buffer << getId() << "\nEnte\n\t"
+           << getDinamico() << "\n\t"
+           << getV().x << " " << getV().y << "\n";
 }
 
 const Vector2f CMD::Entidades::Entidade::getPosicao() const {
@@ -104,7 +106,6 @@ void CMD::Entidades::Entidade::gravitar() {
 
     float dt = Gerenciador::Tempo::getSegundos(); // s
     float velocidade_max = 1200.f; // pixel/s
-    // float aceleracao = 1200.f; // pixel/s²
     float aceleracao = 20 * Tilemap::getTileSize(); // pixel/s²
 
     velocidade.y += aceleracao*dt;

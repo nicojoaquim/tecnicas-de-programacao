@@ -30,9 +30,9 @@ CMD::Fases::Fase::Fase():
 {
     tilemap.calcularTileSize(pGG->getTamanhoJanela());
     ///*
-    std::cout << "Fase criada, tamanho_janela: "
+    std::cout << "Fase criada\n\ttamanho_janela: "
               << pGG->getTamanhoJanela().x << " x " << pGG->getTamanhoJanela().y
-              << "\ntile_size: " << tilemap.getTileSize()
+              << "\n\ttile_size: " << tilemap.getTileSize()
               << std::endl;
     //*/
 
@@ -78,13 +78,6 @@ void CMD::Fases::Fase::incluirJogador(Entidades::Personagens::Jogador* jogador) 
 
 void CMD::Fases::Fase::executarEntidades() {
     Listas::Lista<Entidades::Entidade>::Iterador it;
-    // Entidades::Personagens::Personagem* personagem;
-    // for(it = lista_ents.inicio(); it != lista_ents.fim();++it) {
-    //     personagem = dynamic_cast<Entidades::Personagens::Personagem*>(*it);
-    //     if (personagem != NULL && personagem->getNumVida() <= 0)
-    //         continue;
-    //     (*it)->executar();
-    // }
 
     for (it = lista_ents.inicio(); it != lista_ents.fim(); ++it) {
         if (*it != NULL)
@@ -243,15 +236,19 @@ void CMD::Fases::Fase::criarPlataforma(sf::Vector2u pos) {
     pPlataforma->setPosicao(tilemap.getCentroTile(pos));
 
     Listas::Lista<Entidades::Entidade>::Iterador it;
+    bool encontrouAranha = false;
     Entidades::Personagens::AranhaGigante* aranha;
-    for (it = lista_ents.inicio(); it != lista_ents.fim(); ++it) {
+    for (it = lista_ents.inicio(); it != lista_ents.fim() && !encontrouAranha; ++it) {
         aranha = dynamic_cast<Entidades::Personagens::AranhaGigante*>(*it);
-        if (aranha != NULL) {
+        if (aranha != NULL && !aranha->getNaPlataforma()) {
             aranha->setPosicao({
                 pPlataforma->getX(),
                 pPlataforma->getY()
                     - (pPlataforma->getAltura() + aranha->getAltura()) / 2.f
             });
+            encontrouAranha = true;
+            aranha->serNaPlataforma(true);
+            //aranha->perderPlataforma();
         }
     }
 }
@@ -317,8 +314,8 @@ void CMD::Fases::Fase::criarCenario() {
                 lista_ents.incluir(static_cast<Entidades::Entidade*>(pChao));
                 GC.incluirChao(pChao);
             }
+            /* // Usado para testes
             else if (tipo == INVALIDO) {
-                /// TODO TEMPORÁRIO
                 pChao = new Entidades::Chao(CPU2);
                 sf::Texture* pT = new sf::Texture;
                 pT->loadFromFile("assets/imagens/retro-lines.png", sf::IntRect(96, 64, 16, 16));
@@ -328,6 +325,7 @@ void CMD::Fases::Fase::criarCenario() {
                 lista_ents.incluir(static_cast<Entidades::Entidade*>(pChao));
                 GC.incluirChao(pChao);
             }
+            */
             else {
                 std::cerr << "Nenhum tipo além de chão implementado em Fase::criarCenario"
                           << ", " << tipo

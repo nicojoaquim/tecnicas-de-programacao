@@ -114,12 +114,35 @@ void CMD::Entidades::Personagens::Jogador::executar() {
     mover();
 }
 
-void CMD::Entidades::Personagens::Jogador::salvar() {
+void CMD::Entidades::Personagens::Jogador::salvarDataBuffer() {
+    Personagem::salvarDataBuffer();
+    buffer << "Jogador\n\t"
+           << pontos << "\n\t"
+           << jogador << "\n\t"
+           << "\"" << nome.getString().toAnsiString() << "\"\n\t"
+           << recuando << "\n\t"
+           << pegajoso << "\n\t"
+           << tempoInvulneravel << "\n";
+           // << std::endl;
+}
 
+void CMD::Entidades::Personagens::Jogador::salvar() {
+    std::ofstream arquivo("save/Jogador.txt");//, std::ios::out | std::ios::trunc);
+    if (!arquivo) {
+        std::cerr << "erro ao carregar arquivo em salvar()" << std::endl;
+    }
+
+    Jogador::salvarDataBuffer();
+
+    arquivo << buffer.str();
 }
 
 int & CMD::Entidades::Personagens::Jogador::operator++(){
     return ++pontos;
+}
+
+int CMD::Entidades::Personagens::Jogador::getPontos() const {
+    return pontos;
 }
 
 void CMD::Entidades::Personagens::Jogador::setPegajoso(bool estado) {
@@ -147,6 +170,7 @@ void CMD::Entidades::Personagens::Jogador::receberDanoDeInimigo(
 
 void CMD::Entidades::Personagens::Jogador::reiniciar() {
     num_vida = VIDA_INICIAL;// VIDA_INICIAL/2;
+    pontos = 0;
     velocidade = sf::Vector2f(0.f, 0.f);
     esta_no_chao = false;
     pegajoso = false;
@@ -175,7 +199,6 @@ void CMD::Entidades::Personagens::Jogador::mover() {
     const Keyboard::Key teclaDireita = (jogador == 1) ? Keyboard::Right : Keyboard::D;
 
     if (esta_no_chao && Keyboard::isKeyPressed(teclaPular)) {
-            // velocidade.y -= 900.;
             velocidade.y -= 10*Tilemap::getTileSize();
             esta_no_chao = false;
     }
@@ -215,7 +238,7 @@ void CMD::Entidades::Personagens::Jogador::mover() {
     }
     else
     {
-        velocidade.x *= 0.98f; // Desaceleração no ar, arrasto
+        velocidade.x *= 0.99f; // Desaceleração no ar, arrasto
 
         if (std::abs(velocidade.x) < 1.f)
                 velocidade.x = 0.f;
@@ -236,6 +259,6 @@ void CMD::Entidades::Personagens::Jogador::esmagar(Personagens::Inimigo* pIn) {
     const int danoDoJog = 3;
     for (int i = 0; i < danoDoJog; ++i) {
         pIn->operator--();
-        operator++();//temporario
+        pIn->pontuacaoRecebida(this);
     }
 }
