@@ -179,6 +179,52 @@ void CMD::Menu::desenha(){
         pGG->desenharTexto(texts[i]);
 }
 
+void CMD::Menu::carregarTextsRanking() {
+    rankingTexts.clear();
+    const sf::Vector2u tamanho = pGG->getTamanhoJanela();
+    Ranking ranking;
+    ranking.carregar();
+    const std::vector<RegistroRanking>& registros = ranking.getRegistros();
+
+    sf::Text titulo("RANKING", fonte, 64);
+    titulo.setFillColor(sf::Color::White);
+    const sf::FloatRect limitesTitulo = titulo.getLocalBounds();
+    titulo.setPosition((tamanho.x - limitesTitulo.width) / 2.f,
+                       tamanho.y * 0.08f);
+    rankingTexts.push_back(titulo);
+
+    const size_t limite = std::min<size_t>(registros.size(), 10);
+    for (size_t i = 0; i < limite; ++i) {
+        const std::string linha = std::to_string(i + 1) + ". "
+            + registros[i].nome + " - "
+            + std::to_string(registros[i].pontos) + " pontos";
+        sf::Text texto(sf::String::fromUtf8(linha.begin(), linha.end()),
+                       fonte,
+                       32);
+        texto.setFillColor(sf::Color::White);
+        const sf::FloatRect limites = texto.getLocalBounds();
+        texto.setPosition((tamanho.x - limites.width) / 2.f,
+                          tamanho.y * (0.22f + i * 0.065f));
+        rankingTexts.push_back(texto);
+    }
+
+    if (registros.empty()) {
+        sf::Text vazio("Ainda nao ha pontuacoes registradas.", fonte, 32);
+        vazio.setFillColor(sf::Color::White);
+        const sf::FloatRect limites = vazio.getLocalBounds();
+        vazio.setPosition((tamanho.x - limites.width) / 2.f,
+                          tamanho.y * 0.42f);
+        rankingTexts.push_back(vazio);
+    }
+
+    sf::Text voltar("ESC ou ENTER para voltar", fonte, 24);
+    voltar.setFillColor(sf::Color::White);
+    const sf::FloatRect limitesVoltar = voltar.getLocalBounds();
+    voltar.setPosition((tamanho.x - limitesVoltar.width) / 2.f,
+                       tamanho.y * 0.91f);
+    rankingTexts.push_back(voltar);
+}
+
 void CMD::Menu::setMousePosi(sf::Vector2i mou){
     mousePosi = mou;
 }
