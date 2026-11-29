@@ -3,6 +3,7 @@
 #include "../Ente.h"
 #include "../Coordenadas.h"
 #include <SFML/System/Vector2.hpp>
+
 #include "../organiza.h"
 
 // Usado para testar se é um vetor válido
@@ -14,8 +15,6 @@ namespace CMD
         class Entidade: public Ente
         {
         protected:
-            //std::ostream & buffer;
-            //std::ostringstream buffer;
             std::stringstream buffer;
             sf::Vector2f velocidade;
             bool dinamico;

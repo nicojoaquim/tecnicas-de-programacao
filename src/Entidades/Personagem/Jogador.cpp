@@ -3,17 +3,16 @@
 #include "Inimigo.h"
 #include "../../Gerenciador/Tempo.h"
 #include "../../Gerenciador/Grafico.h"
+#include "../../Tilemap.h"
 
 #include <SFML/Window/Keyboard.hpp>
 #include "../../organiza.h"
 
 using sf::Keyboard;
 using sf::Vector2f;
-using std::cerr;
-using std::endl;
 
 CMD::Entidades::Personagens::Jogador::Jogador():
-    Jogador(1, sf::String("A"))
+    Jogador(1, sf::String("Sem nome"))
 {
 }
 
@@ -66,7 +65,7 @@ void CMD::Entidades::Personagens::Jogador::carregarSprite() {
 //baseado na colisão de Hilze Vonck
 bool CMD::Entidades::Personagens::Jogador::colidir(Personagens::Inimigo* pIn) {
     if (pIn == NULL) {
-        cerr << "Inimigo nulo" << endl;
+        std::cerr << "Inimigo nulo" << std::endl;
         return false;
     }
 
@@ -115,6 +114,7 @@ void CMD::Entidades::Personagens::Jogador::executar() {
 
 void CMD::Entidades::Personagens::Jogador::salvarDataBuffer() {
     Personagem::salvarDataBuffer();
+
     buffer << "Jogador\n"
            << pontos << "\n"
            << jogador << "\n"
@@ -190,6 +190,10 @@ int & CMD::Entidades::Personagens::Jogador::operator++(){
     return ++pontos;
 }
 
+int CMD::Entidades::Personagens::Jogador::getPontos() const {
+    return pontos;
+}
+
 void CMD::Entidades::Personagens::Jogador::setPegajoso(bool estado) {
     pegajoso = estado;
 }
@@ -219,6 +223,7 @@ void CMD::Entidades::Personagens::Jogador::receberDanoDeInimigo(
 
 void CMD::Entidades::Personagens::Jogador::reiniciar() {
     num_vida = VIDA_INICIAL;// VIDA_INICIAL/2;
+    pontos = 0;
     velocidade = sf::Vector2f(0.f, 0.f);
     esta_no_chao = false;
     pegajoso = false;
@@ -233,20 +238,22 @@ void CMD::Entidades::Personagens::Jogador::setJogador(int jogadorX) {
 void CMD::Entidades::Personagens::Jogador::mover() {
     sf::Vector2f dv(0, 0);
     float dt = Gerenciador::Tempo::getSegundos();
+    float ts = Tilemap::getTileSize();
     tempoInvulneravel = std::max(0.f, tempoInvulneravel - dt);
     const bool movimentoLento = pegajoso;
     pegajoso = false;
 
-    const float aceleracaoHorizontal = movimentoLento ? 100.f : 800.f;
-    const float velocidadeMaximaChao = movimentoLento ? 75.f : 400.f;
-    const float velocidadeMaximaAr = movimentoLento ? 90.f : 500.f;
+    const float aceleracaoHorizontal = movimentoLento ? 4*ts : 16*ts;
+    const float velocidadeMaximaChao = movimentoLento ? 2*ts : 8*ts;
+    const float velocidadeMaximaAr = movimentoLento ? 3.6*ts : 10*ts;
 
     const Keyboard::Key teclaPular = (jogador == 1) ? Keyboard::Up : Keyboard::W;
     const Keyboard::Key teclaEsquerda = (jogador == 1) ? Keyboard::Left : Keyboard::A;
     const Keyboard::Key teclaDireita = (jogador == 1) ? Keyboard::Right : Keyboard::D;
 
     if (esta_no_chao && Keyboard::isKeyPressed(teclaPular)) {
-            velocidade.y -= 900.;
+            //velocidade.y -= 900.;
+            velocidade.y -= 10*Tilemap::getTileSize();
             esta_no_chao = false;
     }
 
@@ -285,7 +292,7 @@ void CMD::Entidades::Personagens::Jogador::mover() {
     }
     else
     {
-        velocidade.x *= 0.98f; // Desaceleração no ar, arrasto
+        velocidade.x *= 0.99f; // Desaceleração no ar, arrasto
 
         if (std::abs(velocidade.x) < 1.f)
                 velocidade.x = 0.f;
@@ -306,6 +313,6 @@ void CMD::Entidades::Personagens::Jogador::esmagar(Personagens::Inimigo* pIn) {
     const int danoDoJog = 3;
     for (int i = 0; i < danoDoJog; ++i) {
         pIn->operator--();
-        operator++();//temporario
+        pIn->pontuacaoRecebida(this);
     }
 }

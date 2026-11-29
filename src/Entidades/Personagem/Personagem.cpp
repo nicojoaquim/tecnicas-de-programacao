@@ -17,6 +17,7 @@ CMD::Entidades::Personagens::Personagem::~Personagem()
 
 void CMD::Entidades::Personagens::Personagem::salvarDataBuffer() {
     Entidade::salvarDataBuffer();
+
     buffer << "Personagem\n"
            << getNumVida() << "\n"
            << esta_no_chao << "\n";

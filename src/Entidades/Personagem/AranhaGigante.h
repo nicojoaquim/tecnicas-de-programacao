@@ -15,6 +15,7 @@ namespace CMD {
                 float raio;
                 bool indoParaFrente;
                 bool mudou_direcao;
+                bool naPlatforma;
                 Obstaculos::Plataforma* plataformaSuporte;//ponteiro para plataforma de suporte da aranha, a aranha é o inimigo que pode ficar em cima, já que os outros dois voam
                 int idPlataformaSuporteSalva;
                 bool tinhaPlataformaSuporte;
@@ -26,6 +27,8 @@ namespace CMD {
                 void carregar();
                 void mover();
                 void danificar(Jogador*pJog);
+                const bool getNaPlataforma() const;
+                void setNaPlataforma(bool estado);
                 bool colidirPlataforma(Obstaculos::Plataforma* plataforma);
                 void perderPlataforma();
                 void reconectarPlataforma(Obstaculos::Plataforma* plataforma);

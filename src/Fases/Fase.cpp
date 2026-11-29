@@ -130,12 +130,12 @@ CMD::Fases::Fase::Fase():
     maxPlataformas(5)
 {
     tilemap.calcularTileSize(pGG->getTamanhoJanela());
-    ///*
-    std::cout << "Fase criada, tamanho_janela: "
+    // /*
+    std::cout << "Fase criada\n\ttamanho_janela: "
               << pGG->getTamanhoJanela().x << " x " << pGG->getTamanhoJanela().y
-              << "\ntile_size: " << tilemap.getTileSize()
+              << "\n\ttile_size: " << tilemap.getTileSize()
               << std::endl;
-    //*/
+    // */
 
     // Necessário limpar relógio, pois
     // usaria o tempo decorrido no Menu
@@ -188,13 +188,6 @@ void CMD::Fases::Fase::incluirJogador(Entidades::Personagens::Jogador* jogador) 
 
 void CMD::Fases::Fase::executarEntidades() {
     Listas::Lista<Entidades::Entidade>::Iterador it;
-    // Entidades::Personagens::Personagem* personagem;
-    // for(it = lista_ents.inicio(); it != lista_ents.fim();++it) {
-    //     personagem = dynamic_cast<Entidades::Personagens::Personagem*>(*it);
-    //     if (personagem != NULL && personagem->getNumVida() <= 0)
-    //         continue;
-    //     (*it)->executar();
-    // }
 
     for (it = lista_ents.inicio(); it != lista_ents.fim(); ++it) {
         if (*it != NULL)
@@ -477,7 +470,7 @@ void CMD::Fases::Fase::carregarEntidades() {
     std::cout << "Save carregado" << std::endl;
 }
 
-void CMD::Fases::Fase::incluirEntidadeCarregada(
+void CMD::Fases::Fase::incluirEntidadeCarregada (
     Entidades::Entidade* entidade) {
     if (entidade == NULL)
         return;
@@ -502,22 +495,6 @@ void CMD::Fases::Fase::incluirEntidadeCarregada(
     else if (chao != NULL)
         GC.incluirChao(chao);
 }
-
-// void CMD::Fases::Fase::atualizarAlvosBruxas() {
-//     Listas::Lista<Entidades::Entidade>::Iterador it;
-//     // Entidades::Personagens::Personagem* personagem;
-//     // for(it = lista_ents.inicio(); it != lista_ents.fim();++it) {
-//     //     personagem = dynamic_cast<Entidades::Personagens::Personagem*>(*it);
-//     //     if (personagem != NULL && personagem->getNumVida() <= 0)
-//     //         continue;
-//     //     (*it)->executar();
-//     // }
-
-//     for (it = lista_ents.inicio(); it != lista_ents.fim(); ++it) {
-//         if (*it != NULL)
-//             (*it)->executar();
-//     }
-// }
 
 void CMD::Fases::Fase::atualizarAlvosBruxas() {
     Listas::Lista<Entidades::Entidade>::Iterador it;
@@ -620,14 +597,6 @@ void CMD::Fases::Fase::criarOlhoVoador(sf::Vector2u pos) {
     float escala = 3 * tilemap.getTileSize() / pOlho->getLargura();
     pOlho->getFig()->setScale(escala, escala);
 
-    /*
-    const sf::Vector2u tamanhoJanela = pGG->getTamanhoJanela();
-    pOlho->getFig()->setPosition(
-        tamanhoJanela.x / 2.f,
-        tamanhoJanela.y / 3.f
-    );
-    */
-
     pOlho->setPosicao(tilemap.getCentroTile(pos));
 }
 
@@ -679,15 +648,19 @@ void CMD::Fases::Fase::criarPlataforma(sf::Vector2u pos) {
     pPlataforma->setPosicao(tilemap.getCentroTile(pos));
 
     Listas::Lista<Entidades::Entidade>::Iterador it;
+    bool encontrouAranha = false;
     Entidades::Personagens::AranhaGigante* aranha;
-    for (it = lista_ents.inicio(); it != lista_ents.fim(); ++it) {
+    for (it = lista_ents.inicio(); it != lista_ents.fim() && !encontrouAranha; ++it) {
         aranha = dynamic_cast<Entidades::Personagens::AranhaGigante*>(*it);
-        if (aranha != NULL) {
+        if (aranha != NULL && !aranha->getNaPlataforma()) {
             aranha->setPosicao({
                 pPlataforma->getX(),
                 pPlataforma->getY()
                     - (pPlataforma->getAltura() + aranha->getAltura()) / 2.f
             });
+            encontrouAranha = true;
+            aranha->setNaPlataforma(true);
+            //aranha->perderPlataforma();
         }
     }
 }
@@ -716,7 +689,7 @@ void CMD::Fases::Fase::criarCogumelo(sf::Vector2u pos) {
     GC.incluirObstaculo(static_cast<Entidades::Obstaculos::Obstaculo*>(pCogumelo));
 
     // tile_size/escala = tamanho_atual/1
-    float escala = 3 * tilemap.getTileSize() / pCogumelo->getLargura();
+    float escala = 1 * tilemap.getTileSize() / pCogumelo->getLargura();
     pCogumelo->getFig()->setScale(escala, escala);
 
     pCogumelo->setPosicao(tilemap.getCentroTile(pos));

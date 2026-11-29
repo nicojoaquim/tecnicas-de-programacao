@@ -1,8 +1,9 @@
 #include "Inimigo.h"
-
+#include "Jogador.h"
 CMD::Entidades::Personagens::Inimigo::Inimigo():
     Personagem(),
-    agresividade(1)
+    agresividade(1),
+    recompenca(1)
 {
 }
 
@@ -28,4 +29,10 @@ void CMD::Entidades::Personagens::Inimigo::carregarDataBuffer() {
     }
 
     buffer >> agresividade;
+}
+
+void CMD::Entidades::Personagens::Inimigo::pontuacaoRecebida(Jogador*pJog){
+    if(pJog!=NULL)
+        for(int i=0;i<recompenca;i++)
+            ++(*pJog);
 }

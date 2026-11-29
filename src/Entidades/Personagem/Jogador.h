@@ -37,6 +37,7 @@ namespace CMD
                 void reiniciar();
                 void setJogador(int jogadorX);
                 int getJogador() const;
+                int getPontos() const;
                 int & operator++();
                 void esmagar(Personagens::Inimigo* pIn);
                 void carregarSprite();
