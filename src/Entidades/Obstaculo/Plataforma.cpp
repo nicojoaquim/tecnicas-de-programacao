@@ -67,9 +67,64 @@ void CMD::Entidades::Obstaculos::Plataforma::obstaculizar(Personagens::Jogador *
         }
     }
 }
-void CMD::Entidades::Obstaculos::Plataforma::salvar(){
+
+void CMD::Entidades::Obstaculos::Plataforma::salvarDataBuffer() {
+    Entidades::Obstaculos::Obstaculo::salvarDataBuffer();
+    buffer << "Plataforma\n"
+           << altura << "\n"
+           << posicaoInicial.x << " " << posicaoInicial.y << "\n"
+           << posicaoInicialDefinida << "\n"
+           << jogadoresSobre.size() << "\n";
+    for (std::vector<Personagens::Jogador*>::const_iterator it = jogadoresSobre.begin();
+         it != jogadoresSobre.end(); ++it)
+        buffer << (*it)->getId() << "\n";
+}
+
+void CMD::Entidades::Obstaculos::Plataforma::carregarDataBuffer() {
+    Entidades::Obstaculos::Obstaculo::carregarDataBuffer();
+    std::string str;
+    buffer >> str;
+    if (str != std::string("Plataforma")) {
+        std::cerr << "erro: dados inválidos em Plataforma::carregarDataBuffer()" << std::endl;
+        buffer.setstate(std::ios::failbit);
+        return;
+    }
+
+    buffer >> altura;
+    buffer >> posicaoInicial.x >> posicaoInicial.y;
+    buffer >> posicaoInicialDefinida;
+    std::size_t quantidade;
+    buffer >> quantidade;
+    jogadoresSobre.clear();
+    jogadoresSobreSalvos.clear();
+    for (std::size_t i = 0; i < quantidade; ++i) {
+        int jogador;
+        buffer >> jogador;
+        jogadoresSobreSalvos.push_back(jogador);
+    }
+}
+
+void CMD::Entidades::Obstaculos::Plataforma::salvar() {
+    salvarEmArquivo("save/Plataforma.txt");
+}
+
+void CMD::Entidades::Obstaculos::Plataforma::carregar() {
 
 }
+
+void CMD::Entidades::Obstaculos::Plataforma::reconectarJogadores(
+    Personagens::Jogador* jogador1, Personagens::Jogador* jogador2) {
+    jogadoresSobre.clear();
+    for (std::vector<int>::const_iterator it = jogadoresSobreSalvos.begin();
+         it != jogadoresSobreSalvos.end(); ++it) {
+        Personagens::Jogador* jogador =
+            jogador1 != NULL && jogador1->getId() == *it
+            ? jogador1 : jogador2;
+        if (jogador != NULL && jogador->getId() == *it)
+            jogadoresSobre.push_back(jogador);
+    }
+}
+
 //em resumo a ação da plataforma é ir contra a gravidade, e se um jogador subir ela desce um pouco
 void CMD::Entidades::Obstaculos::Plataforma::acao(){
     if (!posicaoInicialDefinida) {

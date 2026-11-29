@@ -16,9 +16,13 @@ namespace CMD{
                 virtual ~Inimigo();
                 virtual void executar() = 0;
                 virtual void salvar() = 0;
+                virtual void carregar() = 0;
                 virtual void mover() = 0; // Sobrecarga
                 virtual void danificar(Jogador*pJog) = 0;
                 void pontuacaoRecebida(Jogador*pJog);
+            protected:
+                void salvarDataBuffer();
+                void carregarDataBuffer();
             };
         }
     }

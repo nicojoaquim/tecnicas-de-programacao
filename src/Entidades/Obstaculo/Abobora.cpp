@@ -36,9 +36,35 @@ void CMD::Entidades::Obstaculos::Abobora::obstaculizar(Personagens::Jogador* p) 
     }
 }
 
-void  CMD::Entidades::Obstaculos::Abobora::salvar(){
+void CMD::Entidades::Obstaculos::Abobora::salvarDataBuffer() {
+    Entidades::Obstaculos::Obstaculo::salvarDataBuffer();
+    buffer << "Abobora\n"
+           << largura << "\n"
+           << tempoCor << "\n";
+}
+
+void CMD::Entidades::Obstaculos::Abobora::carregarDataBuffer() {
+    Entidades::Obstaculos::Obstaculo::carregarDataBuffer();
+    std::string str;
+    buffer >> str;
+    if (str != std::string("Abobora")) {
+        std::cerr << "erro: dados inválidos em Abobora::carregarDataBuffer()" << std::endl;
+        buffer.setstate(std::ios::failbit);
+        return;
+    }
+
+    buffer >> largura;
+    buffer >> tempoCor;
+}
+
+void  CMD::Entidades::Obstaculos::Abobora::salvar() {
+    salvarEmArquivo("save/Abobora.txt");
+}
+
+void CMD::Entidades::Obstaculos::Abobora::carregar() {
 
 }
+
 void CMD::Entidades::Obstaculos::Abobora::acao() {
     float dt = Gerenciador::Tempo::getSegundos();
     tempoCor += dt;

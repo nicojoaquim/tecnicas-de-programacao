@@ -24,7 +24,6 @@ namespace CMD
     public:
         Tilemap(unsigned int lar = 48, unsigned int alt = 27);
         ~Tilemap();
-        void executar();
         const unsigned int getLargura() const;
         const unsigned int getAltura() const;
         static const float getTileSize();

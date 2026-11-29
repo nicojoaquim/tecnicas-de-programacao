@@ -26,17 +26,11 @@ CMD::Gerenciador::Colisoes::Colisoes():
     LPs(),
     LCs()
 {
-    LIs.clear();
-    LOs.clear();
-    LPs.clear();
-    LCs.clear();
+    limparEntidadesDaFase();
 }
 
 CMD::Gerenciador::Colisoes::~Colisoes() {
-    LIs.clear();
-    LOs.clear();
-    LPs.clear();
-    LCs.clear();
+    limparEntidadesDaFase();
 
 }
 
@@ -55,6 +49,13 @@ void CMD::Gerenciador::Colisoes::incluirJogador(Entidades::Personagens::Jogador*
 void CMD::Gerenciador::Colisoes::removerInimigo(
     Entidades::Personagens::Inimigo* inimigo) {
     LIs.erase(std::remove(LIs.begin(), LIs.end(), inimigo), LIs.end());
+}
+
+void CMD::Gerenciador::Colisoes::limparEntidadesDaFase() {
+    LIs.clear();
+    LOs.clear();
+    LPs.clear();
+    LCs.clear();
 }
 
 bool CMD::Gerenciador::Colisoes::todosJogadoresMortos() const {
@@ -224,14 +225,12 @@ void CMD::Gerenciador::Colisoes::colisaoJogsInimigo() {
 }
 
 void CMD::Gerenciador::Colisoes::colisaoJogsChao(){
-        for (itCs = LCs.begin(); itCs != LCs.end(); itCs++) {
-            if (pJog1 != NULL && pJog1->getNumVida() > 0
-                && verificarColisao(pJog1, *itCs))
-                tratarColisaoJogsChao(pJog1);
-            if (pJog2 != NULL && pJog2->getNumVida() > 0
-                && verificarColisao(pJog2, *itCs))
-                tratarColisaoJogsChao(pJog2);
-        }
+    for (itCs = LCs.begin(); itCs != LCs.end(); itCs++) {
+        if (pJog1 != NULL && pJog1->getNumVida() > 0)
+            tratarColisaoJogsChao(pJog1);
+        if (pJog2 != NULL && pJog2->getNumVida() > 0)
+            tratarColisaoJogsChao(pJog2);
+    }
 }
 
 void CMD::Gerenciador::Colisoes::colisaoJogsObstaculo(){
@@ -263,8 +262,7 @@ void CMD::Gerenciador::Colisoes::colisaoJogsProjetil(){
 void CMD::Gerenciador::Colisoes::colisaoObstaculoChao(){
     for (itOs = LOs.begin(); itOs != LOs.end(); ++itOs) {
         for (itCs = LCs.begin(); itCs != LCs.end(); ++itCs) {
-            if (verificarColisao(*itOs, *itCs))
-                tratarColisaoObstaculoChao();
+            tratarColisaoObstaculoChao();
         }
     }
 }
@@ -302,11 +300,7 @@ void CMD::Gerenciador::Colisoes::colisaoAranhaPlataforma(){
 void CMD::Gerenciador::Colisoes::colisaoChaoInimigo(){
     for (itCs = LCs.begin(); itCs != LCs.end(); itCs++) {
         for (itIs = LIs.begin(); itIs != LIs.end(); itIs++)
-            if ((*itIs)->getNumVida() > 0 && verificarColisao(
-                static_cast<Entidades::Entidade*>(static_cast<Entidades::Personagens::Personagem*>(*itIs)),
-                static_cast<Entidades::Entidade*>((*itCs))))
-            {
+            if ((*itIs)->getNumVida() > 0)
                 tratarColisaoInimigoChao();
-            }
     }
 }

@@ -29,17 +29,21 @@ namespace CMD
                 bool colidir(Personagens::Inimigo* pIn);
                 void executar();
                 void salvar();
+                void carregar();
+                void carregar(std::ifstream& arquivo);
                 void mover(); // Sobrecarga do método de Entidade: mover(Vector2f)
                 void setPegajoso(bool estado);
                 void receberDanoDeInimigo(int dano, const sf::Vector2f posicaoInimigo);
                 void reiniciar();
                 void setJogador(int jogadorX);
+                int getJogador() const;
                 int getPontos() const;
                 int & operator++();
                 void esmagar(Personagens::Inimigo* pIn);
                 void carregarSprite();
             protected:
                 void salvarDataBuffer();
+                void carregarDataBuffer();
             };
         }
     }

@@ -17,7 +17,11 @@ namespace CMD {
                 void executar();
                 void obstaculizar(Personagens::Jogador* p);
                 void salvar();
+                void carregar();
                 void acao();
+            protected:
+                void salvarDataBuffer();
+                void carregarDataBuffer();
             };
         }
     }
