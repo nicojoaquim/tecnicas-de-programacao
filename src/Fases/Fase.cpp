@@ -64,19 +64,10 @@ namespace {
     }
 
     bool adicionarIds(const std::vector<std::string>& registros,
-                      std::set<int>& ids, bool chao = false) {
+                      std::set<int>& ids) {
         for (std::vector<std::string>::const_iterator it = registros.begin();
              it != registros.end(); ++it) {
             std::istringstream dados(*it);
-            if (chao) {
-                std::string tipo;
-                int tile;
-                if (!(dados >> tipo >> tile) || tipo != "Chao") {
-                    std::cerr << "registro de chão inválido" << std::endl;
-                    return false;
-                }
-            }
-
             char marcador = '\0';
             int id = 0;
             if (!(dados >> marcador >> id) || marcador != '#' || id <= 0
@@ -308,11 +299,6 @@ void CMD::Fases::Fase::carregarEntidades() {
                   << std::endl;
         return;
     }
-    if (bruxas.size() != projeteis.size()) {
-        std::cerr << "save inconsistente: cada Bruxa precisa de um projétil"
-                  << std::endl;
-        return;
-    }
     std::set<int> ids;
     if (!adicionarIds(jogadores, ids)
         || !adicionarIds(aranhas, ids)
@@ -322,7 +308,7 @@ void CMD::Fases::Fase::carregarEntidades() {
         || !adicionarIds(aboboras, ids)
         || !adicionarIds(cogumelos, ids)
         || !adicionarIds(projeteis, ids)
-        || !adicionarIds(chao, ids, true))
+        || !adicionarIds(chao, ids))
         return;
     if (!validarJogadores(jogadores)
         || !validarRegistros<Entidades::Personagens::AranhaGigante>(aranhas)

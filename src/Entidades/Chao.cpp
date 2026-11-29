@@ -2,6 +2,7 @@
 
 #include "../Tilemap.h"
 #include "../Gerenciador/Grafico.h"
+#include "../Gerenciador/Tempo.h"
 #include "Personagem/Personagem.h"
 #include "Obstaculo/Obstaculo.h"
 #include "Projetil.h"
@@ -46,7 +47,12 @@ void CMD::Entidades::Chao::carregarDataBuffer() {
     std::string identificador;
     int tipoSalvo;
 
+    if (getFig() == NULL)
+        setFig(new sf::Sprite);
+
     Entidade::carregarDataBuffer();
+    if (buffer.fail())
+        return;
 
     buffer >> identificador >> tipoSalvo;
     if (identificador != "Chao"
@@ -58,13 +64,9 @@ void CMD::Entidades::Chao::carregarDataBuffer() {
     }
 
     tipo = static_cast<Tile>(tipoSalvo);
-    if (getFig() == NULL) {
-        sf::Sprite* sprite = new sf::Sprite;
-        sprite->setTexture(getTex());
-        atribuirSprite(sprite);
-    } else {
-        getFig()->setTexture(getTex());
-    }
+    getFig()->setTexture(getTex(), true);
+    const sf::FloatRect limites = getFig()->getLocalBounds();
+    getFig()->setOrigin(limites.width / 2.f, limites.height / 2.f);
 }
 
 const sf::Texture& CMD::Entidades::Chao::getTex() const {
@@ -91,8 +93,27 @@ void CMD::Entidades::Chao::impedirQuedaPSG(Personagens::Personagem* pP){
         (pP->getLargura() + getLargura()) / 2.f - std::abs(dx);
     const float intery =
         (pP->getAltura() + getAltura()) / 2.f - std::abs(dy);
-    if (interx <= 0.f || intery <= 0.f)
+    if (interx <= 0.f)
         return;
+
+    if (intery <= 0.f) {
+        const float dt = Gerenciador::Tempo::getSegundos();
+        const float velocidadeY = pP->getV().y;
+        const float topoChao = getY() - getAltura() / 2.f;
+        const float baseAnterior =
+            pP->getY() + pP->getAltura() / 2.f - velocidadeY * dt;
+        const float baseAtual = pP->getY() + pP->getAltura() / 2.f;
+        if (velocidadeY > 0.f && baseAnterior <= topoChao
+            && baseAtual >= topoChao) {
+            pP->setPosicao({
+                pP->getX(),
+                topoChao - pP->getAltura() / 2.f
+            });
+            pP->setVy(0.f);
+            pP->setEstaNoChao(true);
+        }
+        return;
+    }
 
     if (interx < intery) {
         if (dx < 0.f)
@@ -131,8 +152,26 @@ void CMD::Entidades::Chao::impedirQuedaOBS(Obstaculos::Obstaculo* pO){
         (pO->getLargura() + getLargura()) / 2.f - std::abs(dx);
     const float intery =
         (pO->getAltura() + getAltura()) / 2.f - std::abs(dy);
-    if (interx <= 0.f || intery <= 0.f)
+    if (interx <= 0.f)
         return;
+
+    if (intery <= 0.f) {
+        const float dt = Gerenciador::Tempo::getSegundos();
+        const float velocidadeY = pO->getV().y;
+        const float topoChao = getY() - getAltura() / 2.f;
+        const float baseAnterior =
+            pO->getY() + pO->getAltura() / 2.f - velocidadeY * dt;
+        const float baseAtual = pO->getY() + pO->getAltura() / 2.f;
+        if (velocidadeY > 0.f && baseAnterior <= topoChao
+            && baseAtual >= topoChao) {
+            pO->setPosicao({
+                pO->getX(),
+                topoChao - pO->getAltura() / 2.f
+            });
+            pO->setVy(0.f);
+        }
+        return;
+    }
 
     if (interx < intery) {
         if (dx < 0.f)

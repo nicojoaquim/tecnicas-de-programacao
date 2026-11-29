@@ -62,6 +62,7 @@ void CMD::Fases::AridoCPU::executar() {
                      && evento.key.code == Keyboard::Comma) {
                 // Salvar
                 salvarEntidades();
+                pGT->descartarTempoDecorrido();
             }
             else if (evento.type == Event::KeyPressed
                      && evento.key.code == Keyboard::Period) {

@@ -99,6 +99,7 @@ void CMD::Fases::MemoriaRam::executar() {
                      && evento.key.code == Keyboard::Comma) {
                 // Salvar
                 salvarEntidades();
+                pGT->descartarTempoDecorrido();
                 //pGG->fechar();
                 //jogando = false;
             }
