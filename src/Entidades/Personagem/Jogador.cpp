@@ -254,7 +254,7 @@ void CMD::Entidades::Personagens::Jogador::mover() {
 
     if (esta_no_chao && Keyboard::isKeyPressed(teclaPular)) {
             //velocidade.y -= 900.;
-            velocidade.y -= 16*Tilemap::getTileSize();
+            velocidade.y -= 18*Tilemap::getTileSize();
             esta_no_chao = false;
     }
 

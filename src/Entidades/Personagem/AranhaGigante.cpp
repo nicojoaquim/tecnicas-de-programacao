@@ -123,7 +123,8 @@ void CMD::Entidades::Personagens::AranhaGigante::setNaPlataforma(bool estado) {
     naPlatforma = estado;
 }
 const bool CMD::Entidades::Personagens::AranhaGigante::getNaPlataforma() const {
-    return naPlatforma;}
+    return naPlatforma;
+}
 //fazendo a aranha ficar em cima da plataforma
 bool CMD::Entidades::Personagens::AranhaGigante::colidirPlataforma(
     Obstaculos::Plataforma* plataforma) {

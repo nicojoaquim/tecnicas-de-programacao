@@ -25,10 +25,14 @@ CMD::Menu::Menu(Jogo* pJ):
     opcoes = {
         "Caos Magico Digital",
         "- Realidade em Colapso",
-        "1 Jogador - Fase 1",
-        "1 Jogador - Fase 2",
-        "2 Jogadores - Fase 1",
-        "2 Jogadores - Fase 2",
+        //"1 Jogador - Fase 1",
+        //"1 Jogador - Fase 2",
+        //"2 Jogadores - Fase 1",
+        //"2 Jogadores - Fase 2",
+        "1 Jogador - Memoria RAM",
+        "1 Jogador - Arido CPU",
+        "2 Jogadores - Memoria RAM",
+        "2 Jogadores - Arido CPU",
         "Ranking"
     };
     coordes = {

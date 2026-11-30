@@ -206,7 +206,7 @@ void CMD::Entidades::Entidade::gravitar() {
     float dt = Gerenciador::Tempo::getSegundos(); // s
     float velocidade_max = 1200.f; // pixel/s
     //float aceleracao = 1200.f; // pixel/s²
-    float aceleracao = 20 * Tilemap::getTileSize(); // pixel/s²
+    float aceleracao = 24 * Tilemap::getTileSize(); // pixel/s²
 
     velocidade.y += aceleracao*dt;
 

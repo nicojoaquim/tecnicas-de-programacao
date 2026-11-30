@@ -9,3 +9,5 @@ codeblocks*
 .helix
 *.exe
 *.dll
+save/*
+!save/ranking.txt

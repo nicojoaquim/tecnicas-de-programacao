@@ -26,44 +26,6 @@ CMD::Fases::MemoriaRam::~MemoriaRam() {
     // lista_ents.percorrer(); // Não da pra usar? Percorrer só passa por todos os elem.
 }
 
-void CMD::Fases::MemoriaRam::criarInimigos() {
-    int numAranha = rand()%maxAranhasGigantes;
-    int numOlho = rand()%maxOlhosVoadores;
-    if(numAranha < 3)
-        numAranha = 3;
-    for(int i = 0; i < numAranha; i++)
-         criarAranhaGigante({tilemap.getLargura()/2-i, 0});
-    if(numOlho < 3)
-        numOlho = 3;
-    for(int i = 0; i < numOlho; i++) {
-        const unsigned int x = tilemap.getLargura()/2 > static_cast<unsigned int>(i)
-            ? tilemap.getLargura()/2 - static_cast<unsigned int>(i)
-            : 0;
-        criarOlhoVoador({
-            x,
-            tilemap.getAltura()/3 + static_cast<unsigned int>(i)
-        });
-    }
-}
-
-void CMD::Fases::MemoriaRam::criarObst() {
-    unsigned int i;
-    int numAbobora = rand()%maxAboboras;
-    int numPlataforma = rand()%maxPlataformas;
-    if (numPlataforma < 3)
-        numPlataforma = 3;
-    for (i = 0; i < (unsigned)numPlataforma; i++) {
-        const unsigned int x = tilemap.getLargura()/2 > i
-            ? tilemap.getLargura()/2 - i
-            : 0;
-        criarPlataforma({x,tilemap.getAltura()/4 + i});
-    }
-    if (numAbobora < 3)
-        numAbobora = 3;
-    for (i = 0; i < (unsigned)numAbobora; i++)
-        criarAbobora({tilemap.getLargura()/3 + static_cast<unsigned int>(i), tilemap.getAltura()/3});
-}
-
 void CMD::Fases::MemoriaRam::executar() {
     Event evento;
     bool jogando;
@@ -124,6 +86,56 @@ void CMD::Fases::MemoriaRam::executar() {
     }
 }
 
+
+void CMD::Fases::MemoriaRam::criarInimigos() {
+    unsigned int i, r;
+    unsigned int numAranha = rand() % maxAranhasGigantes;
+    unsigned int numOlho = rand() % maxOlhosVoadores;
+
+    if(numAranha < 3) numAranha = 3;
+    if(numOlho < 3) numOlho = 3;
+
+    for(i = 0; i < numAranha; i++)
+         criarAranhaGigante({14+5*i, 19});
+
+    sf::Vector2u espacos_possiveis_olho [5] = {
+        {46, 15}, {24, 11}, {2, 9}, {9, 13}, {40, 9}
+    };
+    r = rand() % 5;
+    for(i = 0; i < numOlho; i++) {
+        criarOlhoVoador(espacos_possiveis_olho[r % 5]);
+        r++;
+    }
+}
+
+void CMD::Fases::MemoriaRam::criarObst() {
+    unsigned int i, r;
+    unsigned int numPlataforma = rand() % maxPlataformas;
+    unsigned int numAbobora = rand() % maxAboboras;
+    if (numPlataforma < 3) numPlataforma = 3;
+    if (numAbobora < 3) numAbobora = 3;
+
+    sf::Vector2u espacos_possiveis_plataforma [6] = {
+        {11, 17}, {36, 17}, {31, 13}, {16, 13}, {21, 9}, {26, 9}
+    };
+    criarPlataforma(espacos_possiveis_plataforma[0]);
+    criarPlataforma(espacos_possiveis_plataforma[1]);
+    criarPlataforma(espacos_possiveis_plataforma[2]);
+    r = rand() % 6 + 3;
+    for (i = 3; i < numPlataforma; i++) {
+        criarPlataforma(espacos_possiveis_plataforma[r%3 + 3]);
+        r++;
+    }
+
+    sf::Vector2u espacos_possiveis_abobora [5] = {
+        {11, 21}, {31, 18}, {16, 18}, {36, 21}, {23, 19}
+    };
+    r = rand() % 5;
+    for (i = 0; i < numAbobora; i++) {
+        criarAbobora(espacos_possiveis_abobora[r]);
+        r = (r + 1) % 5;
+    }
+}
 
 void CMD::Fases::MemoriaRam::criarAmbiente()
 {
