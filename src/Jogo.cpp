@@ -63,13 +63,14 @@ void CMD::Jogo::executar()
 
             // Loop de execução da fase
             fase1.executar();
+
             if (fase1.getFaseSolicitada() != 0) {
                 telaAtual = fase1.getFaseSolicitada() == -1 ? FASE1 : FASE2;
                 carregarSaveAoEntrar = true;
                 continue;
             }
 
-            if ( jogador1.getNumVida() > 0 || 
+            if ( jogador1.getNumVida() > 0 ||
             (dois_jogadores && jogador2.getNumVida() > 0)) {
                 // Próxima fase
                 telaAtual = FASE2;
@@ -93,13 +94,14 @@ void CMD::Jogo::executar()
 
             // Loop de execução
             fase2.executar();
+
             if (fase2.getFaseSolicitada() != 0) {
                 telaAtual = fase2.getFaseSolicitada() == -1 ? FASE1 : FASE2;
                 carregarSaveAoEntrar = true;
                 continue;
             }
 
-            if ( jogador1.getNumVida() > 0 || 
+            if (jogador1.getNumVida() > 0 ||
             (dois_jogadores && jogador2.getNumVida() > 0)) {
                 cadastrarPontuacoes();
             }

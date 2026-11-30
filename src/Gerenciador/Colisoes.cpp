@@ -18,7 +18,7 @@ using std::list;
 
 using sf::Vector2f;
 
-CMD::Gerenciador::Colisoes::Colisoes():
+CMD::Gerenciador::GColisoes::GColisoes():
     pJog1(NULL),
     pJog2(NULL),
     LIs(),
@@ -29,12 +29,12 @@ CMD::Gerenciador::Colisoes::Colisoes():
     limparEntidadesDaFase();
 }
 
-CMD::Gerenciador::Colisoes::~Colisoes() {
+CMD::Gerenciador::GColisoes::~GColisoes() {
     limparEntidadesDaFase();
 
 }
 
-void CMD::Gerenciador::Colisoes::incluirJogador(Entidades::Personagens::Jogador* pJ) {
+void CMD::Gerenciador::GColisoes::incluirJogador(Entidades::Personagens::Jogador* pJ) {
     if (pJ == NULL) {
         std::cerr << "Nulidade em GC::incluirJogador()" << std::endl;
         return;
@@ -46,19 +46,19 @@ void CMD::Gerenciador::Colisoes::incluirJogador(Entidades::Personagens::Jogador*
         pJog2 = pJ;
 }
 
-void CMD::Gerenciador::Colisoes::removerInimigo(
+void CMD::Gerenciador::GColisoes::removerInimigo(
     Entidades::Personagens::Inimigo* inimigo) {
     LIs.erase(std::remove(LIs.begin(), LIs.end(), inimigo), LIs.end());
 }
 
-void CMD::Gerenciador::Colisoes::limparEntidadesDaFase() {
+void CMD::Gerenciador::GColisoes::limparEntidadesDaFase() {
     LIs.clear();
     LOs.clear();
     LPs.clear();
     LCs.clear();
 }
 
-bool CMD::Gerenciador::Colisoes::todosJogadoresMortos() const {
+bool CMD::Gerenciador::GColisoes::todosJogadoresMortos() const {
     bool temJogador = false;
     if (pJog1 != NULL) {
         temJogador = true;
@@ -73,7 +73,7 @@ bool CMD::Gerenciador::Colisoes::todosJogadoresMortos() const {
     return temJogador;
 }
 
-bool CMD::Gerenciador::Colisoes::todosInimigosMortos() const {
+bool CMD::Gerenciador::GColisoes::todosInimigosMortos() const {
     for (std::vector<Entidades::Personagens::Inimigo*>::const_iterator it = LIs.begin();
          it != LIs.end(); ++it) {
         if (*it != NULL && (*it)->getNumVida() > 0)
@@ -82,27 +82,27 @@ bool CMD::Gerenciador::Colisoes::todosInimigosMortos() const {
     return true;
 }
 
-void CMD::Gerenciador::Colisoes::incluirInimigo(Entidades::Personagens::Inimigo* pi) {
+void CMD::Gerenciador::GColisoes::incluirInimigo(Entidades::Personagens::Inimigo* pi) {
     if(pi != NULL)
         LIs.push_back(pi);
 }
 
-void CMD::Gerenciador::Colisoes::incluirObstaculo(Entidades::Obstaculos::Obstaculo* po) {
+void CMD::Gerenciador::GColisoes::incluirObstaculo(Entidades::Obstaculos::Obstaculo* po) {
     if(po != NULL)
         LOs.push_back(po);
 }
 
-void CMD::Gerenciador::Colisoes::incluirProjetil(Entidades::Projetil* pj) {
+void CMD::Gerenciador::GColisoes::incluirProjetil(Entidades::Projetil* pj) {
     if(pj != NULL)
         LPs.insert(pj);
 }
 
-void CMD::Gerenciador::Colisoes::incluirChao(Entidades::Chao* pc) {
+void CMD::Gerenciador::GColisoes::incluirChao(Entidades::Chao* pc) {
     if(pc != NULL)
         LCs.push_back(pc);
 }
 
-const bool CMD::Gerenciador::Colisoes::verificarColisao(Entidades::Entidade* p1, Entidades::Entidade* p2)
+const bool CMD::Gerenciador::GColisoes::verificarColisao(Entidades::Entidade* p1, Entidades::Entidade* p2)
 {
     if (p1 == NULL || p2 == NULL) {
         std::cerr << "Nulidade em GC::verificarColisao" << std::endl;
@@ -123,7 +123,7 @@ const bool CMD::Gerenciador::Colisoes::verificarColisao(Entidades::Entidade* p1,
     return (internox < 0.0f && internoy < 0.0f);
 }
 
-void CMD::Gerenciador::Colisoes::tratarColisaoJogsInimigo() {
+void CMD::Gerenciador::GColisoes::tratarColisaoJogsInimigo() {
     if (LIs.empty()) {
         std::cout << "tentativa de acessar vetor de inimigo vazio" << std::endl;
         return;
@@ -134,7 +134,7 @@ void CMD::Gerenciador::Colisoes::tratarColisaoJogsInimigo() {
         pJog2->colidir(*itIs);
 }
 
-void CMD::Gerenciador::Colisoes::tratarColisaoJogsObstaculo() {
+void CMD::Gerenciador::GColisoes::tratarColisaoJogsObstaculo() {
     if (LOs.empty()) {
         std::cout << "tentativa de acessar lista de objetos vazia" << std::endl;
         return;
@@ -145,7 +145,7 @@ void CMD::Gerenciador::Colisoes::tratarColisaoJogsObstaculo() {
         (*itOs)->obstaculizar(pJog2);
 }
 
-void CMD::Gerenciador::Colisoes::tratarColisaoJogsProjetil() {
+void CMD::Gerenciador::GColisoes::tratarColisaoJogsProjetil() {
     if (LPs.empty())
         return;
     if(pJog1 != NULL)
@@ -155,7 +155,7 @@ void CMD::Gerenciador::Colisoes::tratarColisaoJogsProjetil() {
 }
 
 
-void CMD::Gerenciador::Colisoes::tratarColisaoJogsChao(
+void CMD::Gerenciador::GColisoes::tratarColisaoJogsChao(
     Entidades::Personagens::Jogador* jogador)
 // void CMD::Gerenciador::Colisoes::tratarColisaoJogsChao()
 {
@@ -172,7 +172,7 @@ void CMD::Gerenciador::Colisoes::tratarColisaoJogsChao(
     //     (*itCs)->impedirQuedaPSG(pJog2);
 }
 
-void CMD::Gerenciador::Colisoes::tratarColisaoInimigoChao(){
+void CMD::Gerenciador::GColisoes::tratarColisaoInimigoChao(){
     if(LCs.empty() || LIs.empty()){
         std::cout << "tentativa de acessar lista de chao ou vetor de inimigo vazio" << std::endl;
         return;
@@ -180,20 +180,20 @@ void CMD::Gerenciador::Colisoes::tratarColisaoInimigoChao(){
     (*itCs)->impedirQuedaPSG(*itIs);
 }
 
-void CMD::Gerenciador::Colisoes::tratarColisaoObstaculoChao(){
+void CMD::Gerenciador::GColisoes::tratarColisaoObstaculoChao(){
     if (LCs.empty() || LOs.empty())
         return;
 
     (*itCs)->impedirQuedaOBS(*itOs);
 }
 
-void CMD::Gerenciador::Colisoes::tratarColisaoProjetilChao(){
+void CMD::Gerenciador::GColisoes::tratarColisaoProjetilChao(){
     if (LCs.empty() || LPs.empty())
         return;
     (*itPs)->desativar();
 }
 
-void CMD::Gerenciador::Colisoes::executar()
+void CMD::Gerenciador::GColisoes::executar()
 {
     if (pJog1 != NULL && pJog1->getNumVida() > 0)
         pJog1->setEstaNoChao(false);
@@ -210,7 +210,7 @@ void CMD::Gerenciador::Colisoes::executar()
     colisaoChaoInimigo();
 }
 
-void CMD::Gerenciador::Colisoes::colisaoJogsInimigo() {
+void CMD::Gerenciador::GColisoes::colisaoJogsInimigo() {
     for (itIs = LIs.begin(); itIs != LIs.end(); itIs++) {
         if (*itIs == NULL || (*itIs)->getNumVida() <= 0)
             continue;
@@ -224,7 +224,7 @@ void CMD::Gerenciador::Colisoes::colisaoJogsInimigo() {
     }
 }
 
-void CMD::Gerenciador::Colisoes::colisaoJogsChao(){
+void CMD::Gerenciador::GColisoes::colisaoJogsChao(){
     for (itCs = LCs.begin(); itCs != LCs.end(); itCs++) {
         if (pJog1 != NULL && pJog1->getNumVida() > 0)
             tratarColisaoJogsChao(pJog1);
@@ -233,7 +233,7 @@ void CMD::Gerenciador::Colisoes::colisaoJogsChao(){
     }
 }
 
-void CMD::Gerenciador::Colisoes::colisaoJogsObstaculo(){
+void CMD::Gerenciador::GColisoes::colisaoJogsObstaculo(){
     for (itOs = LOs.begin(); itOs != LOs.end(); ++itOs) {
         if (pJog1 != NULL && pJog1->getNumVida() > 0 && verificarColisao(pJog1, *itOs)) {
             (*itOs)->obstaculizar(pJog1);
@@ -244,7 +244,7 @@ void CMD::Gerenciador::Colisoes::colisaoJogsObstaculo(){
     }
 }
 
-void CMD::Gerenciador::Colisoes::colisaoJogsProjetil(){
+void CMD::Gerenciador::GColisoes::colisaoJogsProjetil(){
     for (itPs = LPs.begin(); itPs != LPs.end(); ++itPs) {
         if (!(*itPs)->estaAtivo())
             continue;
@@ -259,7 +259,7 @@ void CMD::Gerenciador::Colisoes::colisaoJogsProjetil(){
     }
 }
 
-void CMD::Gerenciador::Colisoes::colisaoObstaculoChao(){
+void CMD::Gerenciador::GColisoes::colisaoObstaculoChao(){
     for (itOs = LOs.begin(); itOs != LOs.end(); ++itOs) {
         for (itCs = LCs.begin(); itCs != LCs.end(); ++itCs) {
             tratarColisaoObstaculoChao();
@@ -267,7 +267,7 @@ void CMD::Gerenciador::Colisoes::colisaoObstaculoChao(){
     }
 }
 
-void CMD::Gerenciador::Colisoes::colisaoProjetilChao(){
+void CMD::Gerenciador::GColisoes::colisaoProjetilChao(){
     for (itPs = LPs.begin(); itPs != LPs.end(); ++itPs) {
         for (itCs = LCs.begin(); itCs != LCs.end(); ++itCs) {
             if ((*itPs)->estaAtivo() && verificarColisao(*itPs, *itCs))
@@ -276,7 +276,7 @@ void CMD::Gerenciador::Colisoes::colisaoProjetilChao(){
     }
 }
 
-void CMD::Gerenciador::Colisoes::colisaoAranhaPlataforma(){
+void CMD::Gerenciador::GColisoes::colisaoAranhaPlataforma(){
     for (itIs = LIs.begin(); itIs != LIs.end(); ++itIs) {
         Entidades::Personagens::AranhaGigante* aranha =
             dynamic_cast<Entidades::Personagens::AranhaGigante*>(*itIs);//precisa ser dinamico
@@ -297,7 +297,7 @@ void CMD::Gerenciador::Colisoes::colisaoAranhaPlataforma(){
     }
 }
 
-void CMD::Gerenciador::Colisoes::colisaoChaoInimigo(){
+void CMD::Gerenciador::GColisoes::colisaoChaoInimigo(){
     for (itCs = LCs.begin(); itCs != LCs.end(); itCs++) {
         for (itIs = LIs.begin(); itIs != LIs.end(); itIs++)
             if ((*itIs)->getNumVida() > 0)

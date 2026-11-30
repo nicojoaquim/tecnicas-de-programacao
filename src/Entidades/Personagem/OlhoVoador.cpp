@@ -75,7 +75,7 @@ void CMD::Entidades::Personagens::OlhoVoador::carregarDataBuffer() {
 void CMD::Entidades::Personagens::OlhoVoador::mover(){
     const Vector2u janela = pGG->getTamanhoJanela();
     const sf::FloatRect limites = getFig()->getGlobalBounds();
-    const float dt = Gerenciador::Tempo::getSegundos();
+    const float dt = Gerenciador::GTempo::getSegundos();
     const float amplitude = 40.f;
     const float frequencia = 2.f;
 

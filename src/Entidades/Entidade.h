@@ -1,7 +1,6 @@
 #pragma once
 
 #include "../Ente.h"
-#include "../Coordenadas.h"
 #include <SFML/System/Vector2.hpp>
 
 #include "../organiza.h"

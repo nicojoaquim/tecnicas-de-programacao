@@ -2,32 +2,32 @@
 
 using namespace CMD::Gerenciador;
 
-Tempo* Tempo::pInstancia(NULL);
-sf::Clock Tempo::relogio;
-sf::Time Tempo::tempo(sf::Time::Zero);
+GTempo* GTempo::pInstancia(NULL);
+sf::Clock GTempo::relogio;
+sf::Time GTempo::tempo(sf::Time::Zero);
 
-Tempo* Tempo::getInstancia() {
+GTempo* GTempo::getInstancia() {
     if (pInstancia == NULL)
-        pInstancia = new Tempo;
+        pInstancia = new GTempo;
     return pInstancia;
 }
 
-Tempo::Tempo() {
+GTempo::GTempo() {
 }
 
-Tempo::~Tempo() {
+GTempo::~GTempo() {
 }
 
-void Tempo::reiniciarRelogio() {
+void GTempo::reiniciarRelogio() {
     tempo = relogio.restart();
 }
 
-void Tempo::descartarTempoDecorrido() {
+void GTempo::descartarTempoDecorrido() {
     relogio.restart();
     tempo = sf::Time::Zero;
 }
 
-const float Tempo::getSegundos() {
+const float GTempo::getSegundos() {
     return tempo.asSeconds();
 }
 

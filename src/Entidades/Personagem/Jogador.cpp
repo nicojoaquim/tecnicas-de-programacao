@@ -237,7 +237,7 @@ void CMD::Entidades::Personagens::Jogador::setJogador(int jogadorX) {
 
 void CMD::Entidades::Personagens::Jogador::mover() {
     sf::Vector2f dv(0, 0);
-    float dt = Gerenciador::Tempo::getSegundos();
+    float dt = Gerenciador::GTempo::getSegundos();
     const float velocidadeVerticalAntes = velocidade.y;
     float ts = Tilemap::getTileSize();
     tempoInvulneravel = std::max(0.f, tempoInvulneravel - dt);
@@ -254,7 +254,7 @@ void CMD::Entidades::Personagens::Jogador::mover() {
 
     if (esta_no_chao && Keyboard::isKeyPressed(teclaPular)) {
             //velocidade.y -= 900.;
-            velocidade.y -= 16*Tilemap::getTileSize();
+            velocidade.y -= 18*Tilemap::getTileSize();
             esta_no_chao = false;
     }
 

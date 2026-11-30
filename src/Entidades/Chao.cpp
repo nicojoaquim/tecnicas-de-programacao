@@ -97,7 +97,7 @@ void CMD::Entidades::Chao::impedirQuedaPSG(Personagens::Personagem* pP){
         return;
 
     if (intery <= 0.f) {
-        const float dt = Gerenciador::Tempo::getSegundos();
+        const float dt = Gerenciador::GTempo::getSegundos();
         const float velocidadeY = pP->getV().y;
         const float topoChao = getY() - getAltura() / 2.f;
         const float baseAnterior =
@@ -156,7 +156,7 @@ void CMD::Entidades::Chao::impedirQuedaOBS(Obstaculos::Obstaculo* pO){
         return;
 
     if (intery <= 0.f) {
-        const float dt = Gerenciador::Tempo::getSegundos();
+        const float dt = Gerenciador::GTempo::getSegundos();
         const float velocidadeY = pO->getV().y;
         const float topoChao = getY() - getAltura() / 2.f;
         const float baseAnterior =

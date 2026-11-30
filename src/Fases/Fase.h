@@ -21,7 +21,7 @@ namespace CMD
         class Fase: public Ente
         {
         protected:
-            Gerenciador::Colisoes GC;
+            Gerenciador::GColisoes GC;
             Listas::ListaEntidade lista_ents;
             Tilemap tilemap;
             Entidades::Personagens::Jogador* pJog1;

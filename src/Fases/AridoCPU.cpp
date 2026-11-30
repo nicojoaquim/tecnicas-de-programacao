@@ -18,8 +18,8 @@ CMD::Fases::AridoCPU::AridoCPU():
     criarAmbiente();
     criarInimigos();
     criarObst();
-    tilemap.incluir(JOG1, {0, 0});
-    tilemap.incluir(JOG2, {0, 0});
+    tilemap.incluir(JOG1, {16, 22});
+    tilemap.incluir(JOG2, {31, 22});
 }
 
 CMD::Fases::AridoCPU::~AridoCPU()
@@ -103,13 +103,18 @@ void CMD::Fases::AridoCPU::criarInimigos()
 
     int i;
     for(i = 0; i < numAranha; i++)
-        criarAranhaGigante({tilemap.getLargura()/2-i, 0});
+        criarAranhaGigante({23, 21});
     for(i = 0; i < numBruxa; i++)
         criarBruxa(espacos_possiveis_bruxa[i%5]);
 }
 
 void CMD::Fases::AridoCPU::criarObst()
 {
+    int i, r;
+
+    sf::Vector2u espacos_possiveis_plataforma [6] = {
+        {17, 9}, {30, 9}, {15, 14}, {32, 14}, {16, 19}, {31, 19}
+    };
     sf::Vector2u espacos_possiveis_cogumelo [5] = {
         {19, 22}, {28, 22}, {23, 18}, {24, 10}, {23, 23}
     };
@@ -122,18 +127,22 @@ void CMD::Fases::AridoCPU::criarObst()
     if(numCogumelo < 3)
         numCogumelo = 3;
 
-    for(int i = 0; i < numPlataforma; i++)
-        criarPlataforma({tilemap.getLargura()/2 - i, tilemap.getAltura()/5 + i});
+    r = rand() % 6;
+    for(i = 0; i < numPlataforma; i++)
+        criarPlataforma(espacos_possiveis_plataforma[(r++) % 6]);
 
     // Pega uma posição aleatória entre as possíveis
     // e marca ela para não usar novamente
-    for(int i = 0; i < numCogumelo && i < 5; i++) {
-        int p;
-        do {
-            p = rand() % 5;
-        } while (espacos_possiveis_cogumelo[p].x == 0);
-        criarCogumelo(espacos_possiveis_cogumelo[p]);
-        espacos_possiveis_cogumelo[p].x = 0;
+    r = rand() & 5;
+    for(i = 0; i < numCogumelo && i < 5; i++) {
+//        int p;
+//        do {
+//            p = rand() % 5;
+//        } while (espacos_possiveis_cogumelo[p].x == 0);
+//        criarCogumelo(espacos_possiveis_cogumelo[p]);
+//        espacos_possiveis_cogumelo[p].x = 0;
+        criarCogumelo(espacos_possiveis_cogumelo[r]);
+        r = (r + 1) % 5;
     }
 }
 
@@ -150,12 +159,10 @@ void CMD::Fases::AridoCPU::criarAmbiente()
         tilemap.incluir(CPU2, {34, i});
     for (i = 3; i <= 22; i++)
         tilemap.incluir(CPU3, {13, i});
-    // Plataformas
-    for (i = 11; i <= 19; i += 4) {
-        tilemap.incluir(CPU0, {22, i});
-        tilemap.incluir(CPU0, {23, i});
-        tilemap.incluir(CPU0, {24, i});
-        tilemap.incluir(CPU0, {25, i});
+    // Plataformas de chão
+    for (i = 0; i < 3; i++) {
+        for (j = i; j < 8-i; j++)
+            tilemap.incluir(CPU0, {20+j, 19-4*i});
     }
 
     // Decoração da fase AridoCPU

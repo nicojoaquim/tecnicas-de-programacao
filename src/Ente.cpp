@@ -7,7 +7,7 @@ using sf::Sprite;
 
 using std::cerr;
 using std::endl;
-CMD::Gerenciador::Grafico* CMD::Ente::pGG(NULL);
+CMD::Gerenciador::GGrafico* CMD::Ente::pGG(NULL);
 int CMD::Ente::proximoId = 1;
 
 CMD::Ente::Ente():
@@ -34,7 +34,7 @@ void CMD::Ente::desenhar() {
     pGG->desenharEnte(static_cast<Ente*>(this));
 }
 
-void CMD::Ente::setGG(CMD::Gerenciador::Grafico* pG)
+void CMD::Ente::setGG(CMD::Gerenciador::GGrafico* pG)
 {
     pGG = pG;
 }

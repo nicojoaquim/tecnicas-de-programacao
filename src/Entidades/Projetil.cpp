@@ -58,7 +58,7 @@ void CMD::Entidades::Projetil::mover() {
     if (!ativo)
         return;
 
-    const float dt = Gerenciador::Tempo::getSegundos();
+    const float dt = Gerenciador::GTempo::getSegundos();
     Entidade::mover({ velocidade.x * dt, 0.f });
 
     if (pGG != NULL && pFig != NULL) {

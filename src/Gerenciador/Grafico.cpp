@@ -9,7 +9,7 @@ using sf::Color;
 using sf::RenderWindow;
 
 
-CMD::Gerenciador::Grafico::Grafico():
+CMD::Gerenciador::GGrafico::GGrafico():
     janela(),
     fonte(),
     img(),
@@ -45,11 +45,11 @@ CMD::Gerenciador::Grafico::Grafico():
     }
 }
 
-CMD::Gerenciador::Grafico::~Grafico(){
+CMD::Gerenciador::GGrafico::~GGrafico(){
 
 }
 
-void CMD::Gerenciador::Grafico::desenharEnte(Ente *pE)
+void CMD::Gerenciador::GGrafico::desenharEnte(Ente *pE)
 {
     if (pE == NULL) {
         std::cerr << "Nulidade em GG::desenharEnte" << std::endl;
@@ -59,64 +59,64 @@ void CMD::Gerenciador::Grafico::desenharEnte(Ente *pE)
     }
 }
 
-void CMD::Gerenciador::Grafico::desenharTexto(const sf::Text& texto){
+void CMD::Gerenciador::GGrafico::desenharTexto(const sf::Text& texto){
     janela.draw(texto);
 }
 
-const bool CMD::Gerenciador::Grafico::aberto() const {
+const bool CMD::Gerenciador::GGrafico::aberto() const {
     if(janela.isOpen())
         return true;
     return false;
 }
 
-void CMD::Gerenciador::Grafico::renderizar(){
+void CMD::Gerenciador::GGrafico::renderizar(){
     janela.display();
 }
 
-void CMD::Gerenciador::Grafico::limpar(){
+void CMD::Gerenciador::GGrafico::limpar(){
     janela.clear();
 }
 
-const sf::Font& CMD::Gerenciador::Grafico::getFonte() const {
+const sf::Font& CMD::Gerenciador::GGrafico::getFonte() const {
     return fonte;
 }
 
-bool CMD::Gerenciador::Grafico::getEvento(sf::Event& evento) {
+bool CMD::Gerenciador::GGrafico::getEvento(sf::Event& evento) {
     return janela.pollEvent(evento);
 }
 
-void CMD::Gerenciador::Grafico::fechar() {
+void CMD::Gerenciador::GGrafico::fechar() {
     janela.close();
 }
 
-const sf::Vector2u CMD::Gerenciador::Grafico::getTamanhoJanela() const {
+const sf::Vector2u CMD::Gerenciador::GGrafico::getTamanhoJanela() const {
     return janela.getSize();
 }
 
-sf::RenderWindow& CMD::Gerenciador::Grafico::getJanela() {
+sf::RenderWindow& CMD::Gerenciador::GGrafico::getJanela() {
     return janela;
 }
 
-const sf::Image& CMD::Gerenciador::Grafico::getImg() const {
+const sf::Image& CMD::Gerenciador::GGrafico::getImg() const {
     return img;
 }
 
 // ==========================================
 // inicializar imagem, texturas etc, fazem throw para try catch
 
-void CMD::Gerenciador::Grafico::inicializarFontes() {
+void CMD::Gerenciador::GGrafico::inicializarFontes() {
     bool sucesso = fonte.loadFromFile(FONTE);
     if (!sucesso)
         throw FONTE;
 }
 
-void CMD::Gerenciador::Grafico::inicializarImagens() {
+void CMD::Gerenciador::GGrafico::inicializarImagens() {
     bool sucesso = img.loadFromFile(RETRO_LINES);
     if (!sucesso)
         throw RETRO_LINES;
 }
 
-void CMD::Gerenciador::Grafico::inicializarTexturas() {
+void CMD::Gerenciador::GGrafico::inicializarTexturas() {
     // Jogadores
     if (!texJogador1.loadFromImage(getImg(), sf::IntRect(16, 16, 9, 14)))
         throw "Jogador 1";
@@ -197,50 +197,50 @@ void CMD::Gerenciador::Grafico::inicializarTexturas() {
 // ==========================================
 // getTex...
 
-const sf::Texture& CMD::Gerenciador::Grafico::getTexJogador1() const {
+const sf::Texture& CMD::Gerenciador::GGrafico::getTexJogador1() const {
     return texJogador1;
 }
 
-const sf::Texture& CMD::Gerenciador::Grafico::getTexJogador2() const {
+const sf::Texture& CMD::Gerenciador::GGrafico::getTexJogador2() const {
     return texJogador2;
 }
 
-const sf::Texture& CMD::Gerenciador::Grafico::getTexAranhaGigante() const {
+const sf::Texture& CMD::Gerenciador::GGrafico::getTexAranhaGigante() const {
     return texAranhaGigante;
 }
 
-const sf::Texture& CMD::Gerenciador::Grafico::getTexOlhoVoador() const {
+const sf::Texture& CMD::Gerenciador::GGrafico::getTexOlhoVoador() const {
     return texOlhoVoador;
 }
 
-const sf::Texture& CMD::Gerenciador::Grafico::getTexBruxa() const {
+const sf::Texture& CMD::Gerenciador::GGrafico::getTexBruxa() const {
     return texBruxa;
 }
 
-const sf::Texture& CMD::Gerenciador::Grafico::getTexProjetil() const {
+const sf::Texture& CMD::Gerenciador::GGrafico::getTexProjetil() const {
     return texProjetil;
 }
 
-const sf::Texture& CMD::Gerenciador::Grafico::getTexPlataforma() const {
+const sf::Texture& CMD::Gerenciador::GGrafico::getTexPlataforma() const {
     return texPlataforma;
 }
 
-const sf::Texture& CMD::Gerenciador::Grafico::getTexAbobora() const {
+const sf::Texture& CMD::Gerenciador::GGrafico::getTexAbobora() const {
     return texAbobora;
 }
 
-const sf::Texture& CMD::Gerenciador::Grafico::getTexCogumelo() const {
+const sf::Texture& CMD::Gerenciador::GGrafico::getTexCogumelo() const {
     return texCogumelo;
 }
 
-const sf::Texture& CMD::Gerenciador::Grafico::getTexAmbienteRAM(int canto) const {
+const sf::Texture& CMD::Gerenciador::GGrafico::getTexAmbienteRAM(int canto) const {
     if (canto >= 0 && canto < TIPOS_TILES_CHAO)
         return texAmbienteRAM[canto];
     else
         return texAmbienteRAM[0];
 }
 
-const sf::Texture& CMD::Gerenciador::Grafico::getTexAmbienteCPU(int canto) const {
+const sf::Texture& CMD::Gerenciador::GGrafico::getTexAmbienteCPU(int canto) const {
     if (canto >= 0 && canto < TIPOS_TILES_CHAO)
         return texAmbienteCPU[canto];
     else

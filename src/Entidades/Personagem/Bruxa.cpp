@@ -89,7 +89,7 @@ void CMD::Entidades::Personagens::Bruxa::carregarDataBuffer() {
 
 //em resumo ela escolhe uma posição e vai até lá e depois fica parada... susetivamente
 void CMD::Entidades::Personagens::Bruxa::mover() {
-    const float dt = Gerenciador::Tempo::getSegundos();
+    const float dt = Gerenciador::GTempo::getSegundos();
     const float velocidadeBruxa = 150.f;
     const float deslocamentoGravidade = getV().y * dt;
 
@@ -150,7 +150,7 @@ void CMD::Entidades::Personagens::Bruxa::criarProjetil(){
     if (projetil == NULL || projetil->estaAtivo())
         return;
 
-    tempoDisparo += Gerenciador::Tempo::getSegundos();
+    tempoDisparo += Gerenciador::GTempo::getSegundos();
     if (tempoDisparo < intervaloDisparo)
         return;
 
