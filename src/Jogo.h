@@ -18,7 +18,7 @@ namespace CMD
     {
     private:
         Tela telaAtual;
-        Gerenciador::Grafico GG;
+        Gerenciador::GGrafico GG;
         Entidades::Personagens::Jogador jogador1;
         Entidades::Personagens::Jogador jogador2;
         bool dois_jogadores;

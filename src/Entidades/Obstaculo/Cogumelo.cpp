@@ -30,7 +30,7 @@ CMD::Entidades::Obstaculos::Cogumelo::~Cogumelo() {
 void CMD::Entidades::Obstaculos::Cogumelo::executar()
 {
     gravitar();
-    const float dt = Gerenciador::Tempo::getSegundos();
+    const float dt = Gerenciador::GTempo::getSegundos();
     for (std::map<Personagens::Jogador*, float>::iterator it = cooldownDano.begin();
          it != cooldownDano.end(); ++it) {
         it->second = std::max(0.f, it->second - dt);
@@ -152,7 +152,7 @@ void CMD::Entidades::Obstaculos::Cogumelo::acao(){
     }
 
     const float posicaoBaseY = getY() + getAltura() / 2.f;
-    const float dt = Gerenciador::Tempo::getSegundos();
+    const float dt = Gerenciador::GTempo::getSegundos();
     const float variacao = velocidadeCrescimento * dt;
     if (crescendo) {
         fatorEscala += variacao;

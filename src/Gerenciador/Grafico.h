@@ -14,7 +14,7 @@ namespace CMD
 {
     class Ente;
     namespace Gerenciador{
-        class Grafico
+        class GGrafico
         {
         private:
             sf::RenderWindow janela;
@@ -33,8 +33,8 @@ namespace CMD
             sf::Texture texAmbienteCPU[TIPOS_TILES_CHAO];
 
         public:
-            Grafico();
-            ~Grafico();
+            GGrafico();
+            ~GGrafico();
 
             void desenharEnte(Ente* pE);
             void desenharTexto(const sf::Text & texto);

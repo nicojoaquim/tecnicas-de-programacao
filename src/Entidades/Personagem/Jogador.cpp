@@ -237,7 +237,7 @@ void CMD::Entidades::Personagens::Jogador::setJogador(int jogadorX) {
 
 void CMD::Entidades::Personagens::Jogador::mover() {
     sf::Vector2f dv(0, 0);
-    float dt = Gerenciador::Tempo::getSegundos();
+    float dt = Gerenciador::GTempo::getSegundos();
     const float velocidadeVerticalAntes = velocidade.y;
     float ts = Tilemap::getTileSize();
     tempoInvulneravel = std::max(0.f, tempoInvulneravel - dt);

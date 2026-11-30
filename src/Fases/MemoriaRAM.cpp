@@ -110,21 +110,30 @@ void CMD::Fases::MemoriaRam::criarInimigos() {
 
 void CMD::Fases::MemoriaRam::criarObst() {
     unsigned int i, r;
-    unsigned int numPlataforma = rand() % maxPlataformas;
+    //unsigned int numPlataforma = rand() % maxPlataformas;
     unsigned int numAbobora = rand() % maxAboboras;
-    if (numPlataforma < 3) numPlataforma = 3;
+    //if (numPlataforma < 3) numPlataforma = 3;
     if (numAbobora < 3) numAbobora = 3;
 
     sf::Vector2u espacos_possiveis_plataforma [6] = {
         {11, 17}, {36, 17}, {31, 13}, {16, 13}, {21, 9}, {26, 9}
     };
+    // 2 de baixo, sempre existem
     criarPlataforma(espacos_possiveis_plataforma[0]);
     criarPlataforma(espacos_possiveis_plataforma[1]);
-    criarPlataforma(espacos_possiveis_plataforma[2]);
-    r = rand() % 6 + 3;
-    for (i = 3; i < numPlataforma; i++) {
-        criarPlataforma(espacos_possiveis_plataforma[r%3 + 3]);
-        r++;
+    // +1, +2 ou +3 plataformas, pelo menos 1 no meio
+    r = rand() % 3 + 1;
+    if (r == 1)
+        criarPlataforma(espacos_possiveis_plataforma[2+rand()%2]);
+    else if (r == 2) {
+        r = rand() % 2;
+        criarPlataforma(espacos_possiveis_plataforma[2+r]);
+        criarPlataforma(espacos_possiveis_plataforma[4+r]);
+    }
+    else { // r == 3
+        criarPlataforma(espacos_possiveis_plataforma[2]);
+        criarPlataforma(espacos_possiveis_plataforma[3]);
+        criarPlataforma(espacos_possiveis_plataforma[4+rand()%2]);
     }
 
     sf::Vector2u espacos_possiveis_abobora [5] = {

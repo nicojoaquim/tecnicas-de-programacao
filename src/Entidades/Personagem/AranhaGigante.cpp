@@ -84,7 +84,7 @@ void CMD::Entidades::Personagens::AranhaGigante::reconectarPlataforma(
 }
 
 void CMD::Entidades::Personagens::AranhaGigante::mover(){
-    const float dt = Gerenciador::Tempo::getSegundos();
+    const float dt = Gerenciador::GTempo::getSegundos();
     const float velocidade = 100.f;
     const sf::Vector2u janela = pGG->getTamanhoJanela();
     float limiteEsquerdo = getLargura() / 2.f;
@@ -144,7 +144,7 @@ bool CMD::Entidades::Personagens::AranhaGigante::colidirPlataforma(
     const float toleranciaSuperior = plataformaSuporte == plataforma ? 12.f : 2.f;
     const float toleranciaInferior = std::max(
         20.f,
-        getV().y * Gerenciador::Tempo::getSegundos() + 2.f
+        getV().y * Gerenciador::GTempo::getSegundos() + 2.f
     );
 
     if (distanciaVertical < -toleranciaSuperior

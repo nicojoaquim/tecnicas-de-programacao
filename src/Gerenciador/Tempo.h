@@ -8,19 +8,19 @@ namespace CMD
 {
     namespace Gerenciador
     {
-        class Tempo
+        class GTempo
         {
         public:
-            static Tempo* getInstancia();
+            static GTempo* getInstancia();
             static void reiniciarRelogio();
             static void descartarTempoDecorrido();
             static const float getSegundos();
             // static const sf::Int64 getMicrosegundos();
 
         private:
-            Tempo();
-            ~Tempo();
-            static Tempo* pInstancia;
+            GTempo();
+            ~GTempo();
+            static GTempo* pInstancia;
             static sf::Clock relogio;
             static sf::Time tempo;
         };

@@ -28,7 +28,7 @@ namespace CMD
     }
     namespace Gerenciador
     {
-        class Colisoes
+        class GColisoes
         {
         private:
             Entidades::Personagens::Jogador* pJog1;
@@ -42,8 +42,8 @@ namespace CMD
             std::set<Entidades::Projetil*>::iterator itPs;
             std::list<Entidades::Chao*>::iterator itCs;
         public:
-            Colisoes();
-            ~Colisoes();
+            GColisoes();
+            ~GColisoes();
             void executar();
             void incluirInimigo(Entidades::Personagens::Inimigo* pi);
             void incluirObstaculo(Entidades::Obstaculos::Obstaculo* po);

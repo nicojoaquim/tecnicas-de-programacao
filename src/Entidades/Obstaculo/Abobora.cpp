@@ -66,7 +66,7 @@ void CMD::Entidades::Obstaculos::Abobora::carregar() {
 }
 
 void CMD::Entidades::Obstaculos::Abobora::acao() {
-    float dt = Gerenciador::Tempo::getSegundos();
+    float dt = Gerenciador::GTempo::getSegundos();
     tempoCor += dt;
 
     // Fica mudando de cor que nem um seno

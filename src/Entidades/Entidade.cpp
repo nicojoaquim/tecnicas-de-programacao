@@ -203,7 +203,7 @@ void CMD::Entidades::Entidade::gravitar() {
     /*if (esta_no_chao)
       return;*/
 
-    float dt = Gerenciador::Tempo::getSegundos(); // s
+    float dt = Gerenciador::GTempo::getSegundos(); // s
     float velocidade_max = 1200.f; // pixel/s
     //float aceleracao = 1200.f; // pixel/s²
     float aceleracao = 24 * Tilemap::getTileSize(); // pixel/s²

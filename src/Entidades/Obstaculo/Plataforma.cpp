@@ -2,7 +2,6 @@
 #include "../Personagem/Jogador.h"
 #include "../../Gerenciador/Grafico.h"
 #include "../../Gerenciador/Tempo.h"
-#include "../../Gerenciador/Grafico.h"
 #include "../../organiza.h"
 
 CMD::Entidades::Obstaculos::Plataforma::Plataforma():
@@ -132,7 +131,7 @@ void CMD::Entidades::Obstaculos::Plataforma::acao(){
         posicaoInicialDefinida = true;
     }
 
-    const float dt = Gerenciador::Tempo::getSegundos();
+    const float dt = Gerenciador::GTempo::getSegundos();
     const float deslocamentoMaximo = 12.f;
     const float velocidadeRetorno = 180.f;
     bool jogadorApoiando = false;

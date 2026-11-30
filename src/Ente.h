@@ -7,8 +7,8 @@ namespace CMD
 {
     namespace Gerenciador
     {
-        class Grafico;
-        class Tempo;
+        class GGrafico;
+        class GTempo;
     }
 
     class Ente
@@ -18,8 +18,8 @@ namespace CMD
 
     protected:
         int id;
-        static Gerenciador::Grafico* pGG;
-        Gerenciador::Tempo* pGT;
+        static Gerenciador::GGrafico* pGG;
+        Gerenciador::GTempo* pGT;
         sf::Sprite* pFig;
         // sf::Sprite possui coordenadas
 
@@ -28,7 +28,7 @@ namespace CMD
         virtual ~Ente();
         virtual void executar() = 0;
 
-        static void setGG(Gerenciador::Grafico* pG);
+        static void setGG(Gerenciador::GGrafico* pG);
 
         void desenhar();
 
