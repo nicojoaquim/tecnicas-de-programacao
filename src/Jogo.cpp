@@ -38,6 +38,7 @@ CMD::Jogo::~Jogo() {
 
 void CMD::Jogo::executar()
 {
+    bool carregarSaveAoEntrar = false;
     while (GG.aberto())
     {
         if (telaAtual == MENU) {
@@ -53,6 +54,8 @@ void CMD::Jogo::executar()
             std::cout << "Fase 1" << std::endl;
 
             Fases::MemoriaRam fase1;
+            fase1.setCarregarAoIniciar(carregarSaveAoEntrar);
+            carregarSaveAoEntrar = false;
 
             fase1.incluirJogador(&jogador1);
             if (dois_jogadores)
@@ -60,6 +63,11 @@ void CMD::Jogo::executar()
 
             // Loop de execução da fase
             fase1.executar();
+            if (fase1.getFaseSolicitada() != 0) {
+                telaAtual = fase1.getFaseSolicitada() == -1 ? FASE1 : FASE2;
+                carregarSaveAoEntrar = true;
+                continue;
+            }
 
             if ( jogador1.getNumVida() > 0 || 
             (dois_jogadores && jogador2.getNumVida() > 0)) {
@@ -76,6 +84,8 @@ void CMD::Jogo::executar()
             std::cout << "Fase 2" << std::endl;
 
             CMD::Fases::AridoCPU fase2;
+            fase2.setCarregarAoIniciar(carregarSaveAoEntrar);
+            carregarSaveAoEntrar = false;
 
             fase2.incluirJogador(&jogador1);
             if (dois_jogadores)
@@ -83,6 +93,11 @@ void CMD::Jogo::executar()
 
             // Loop de execução
             fase2.executar();
+            if (fase2.getFaseSolicitada() != 0) {
+                telaAtual = fase2.getFaseSolicitada() == -1 ? FASE1 : FASE2;
+                carregarSaveAoEntrar = true;
+                continue;
+            }
 
             if ( jogador1.getNumVida() > 0 || 
             (dois_jogadores && jogador2.getNumVida() > 0)) {
@@ -189,13 +204,14 @@ bool CMD::Jogo::cadastrarPontuacoes() {
     if (!concluido)
         return false;
 
+    Ranking ranking;
     for (std::size_t i = 0; i < quantidadeJogadores; ++i) {
         const std::basic_string<sf::Uint8> nomeUtf8 = nomes[i].toUtf8();
         const std::string nome(nomeUtf8.begin(), nomeUtf8.end());
         const int pontos = i == 0
             ? jogador1.getPontos()
             : jogador2.getPontos();
-        salvarResultadoRanking(nome, pontos);
+        ranking.salvarResultado(nome, pontos);
     }
     return true;
 }

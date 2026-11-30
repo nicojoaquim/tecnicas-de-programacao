@@ -14,7 +14,9 @@ CMD::Entidades::Personagens::AranhaGigante::AranhaGigante():
     indoParaFrente(true),
     mudou_direcao(false),
     naPlatforma(false),
-    plataformaSuporte(NULL)
+    plataformaSuporte(NULL),
+    idPlataformaSuporteSalva(-1),
+    tinhaPlataformaSuporte(false)
 {
     sf::Sprite* pSprite = new sf::Sprite;
     pSprite->setTexture(pGG->getTexAranhaGigante());
@@ -36,8 +38,49 @@ void CMD::Entidades::Personagens::AranhaGigante::executar(){
     }
 }
 
-void CMD::Entidades::Personagens::AranhaGigante::salvar(){
-    salvarDataBuffer();
+void CMD::Entidades::Personagens::AranhaGigante::salvar() {
+    salvarEmArquivo("save/AranhaGigante.txt");
+}
+
+void CMD::Entidades::Personagens::AranhaGigante::carregar() {
+
+}
+
+void CMD::Entidades::Personagens::AranhaGigante::salvarDataBuffer() {
+    Inimigo::salvarDataBuffer();
+    buffer << "AranhaGigante\n"
+           << raio << "\n"
+           << indoParaFrente << "\n"
+           << mudou_direcao << "\n"
+           << (plataformaSuporte != NULL) << "\n";
+    if (plataformaSuporte != NULL)
+        buffer << plataformaSuporte->getId() << "\n";
+    else
+        buffer << "-1\n";
+}
+
+void CMD::Entidades::Personagens::AranhaGigante::carregarDataBuffer() {
+    Inimigo::carregarDataBuffer();
+    std::string tipo;
+    buffer >> tipo;
+    if (tipo != "AranhaGigante") {
+        std::cerr << "erro: dados inválidos em AranhaGigante::carregarDataBuffer()"
+                  << std::endl;
+        buffer.setstate(std::ios::failbit);
+        return;
+    }
+
+    buffer >> raio >> indoParaFrente >> mudou_direcao
+           >> tinhaPlataformaSuporte
+           >> idPlataformaSuporteSalva;
+    plataformaSuporte = NULL;
+}
+
+void CMD::Entidades::Personagens::AranhaGigante::reconectarPlataforma(
+    Obstaculos::Plataforma* plataforma) {
+    if (tinhaPlataformaSuporte && plataforma != NULL
+        && plataforma->getId() == idPlataformaSuporteSalva)
+        plataformaSuporte = plataforma;
 }
 
 void CMD::Entidades::Personagens::AranhaGigante::mover(){
@@ -76,7 +119,7 @@ void CMD::Entidades::Personagens::AranhaGigante::mover(){
 
     Entidade::mover({ proximaPosicaoX - getX(), 0.f });
 }
-void CMD::Entidades::Personagens::AranhaGigante::serNaPlataforma(bool estado) {
+void CMD::Entidades::Personagens::AranhaGigante::setNaPlataforma(bool estado) {
     naPlatforma = estado;
 }
 const bool CMD::Entidades::Personagens::AranhaGigante::getNaPlataforma() const {

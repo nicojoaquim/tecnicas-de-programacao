@@ -3,6 +3,7 @@
 #include "../Gerenciador/Grafico.h"
 #include "../Gerenciador/Tempo.h"
 #include "../Tilemap.h"
+#include "../Listas/ListaEntidade.h"
 
 #include "../Entidades/Entidade.h"
 #include "../Entidades/Personagem/Jogador.h"
@@ -18,6 +19,95 @@
 
 #include "../organiza.h"
 
+#include <set>
+#include <vector>
+
+namespace {
+    bool lerRegistros(const char* caminho, std::vector<std::string>& registros) {
+        std::ifstream arquivo(caminho, std::ios::in | std::ios::binary);
+        if (!arquivo) {
+            std::cerr << "erro ao abrir save para leitura: " << caminho << std::endl;
+            return false;
+        }
+
+        registros.clear();
+        std::string linha;
+        while (std::getline(arquivo, linha)) {
+            std::istringstream tamanhoStream(linha);
+            std::size_t tamanho;
+            char extra;
+            if (!(tamanhoStream >> tamanho) || (tamanhoStream >> extra)
+                || tamanho > 16 * 1024 * 1024) {
+                std::cerr << "registro inválido no arquivo " << caminho << std::endl;
+                return false;
+            }
+
+            std::string registro(tamanho, '\0');
+            if (tamanho > 0)
+                arquivo.read(&registro[0], static_cast<std::streamsize>(tamanho));
+            if (!arquivo) {
+                std::cerr << "registro incompleto no arquivo " << caminho << std::endl;
+                return false;
+            }
+            registros.push_back(registro);
+        }
+        return arquivo.eof();
+    }
+
+    bool limparArquivo(const char* caminho) {
+        std::ofstream arquivo(caminho, std::ios::out | std::ios::trunc);
+        if (!arquivo) {
+            std::cerr << "erro ao limpar arquivo de save: " << caminho << std::endl;
+            return false;
+        }
+        return true;
+    }
+
+    bool adicionarIds(const std::vector<std::string>& registros,
+                      std::set<int>& ids) {
+        for (std::vector<std::string>::const_iterator it = registros.begin();
+             it != registros.end(); ++it) {
+            std::istringstream dados(*it);
+            char marcador = '\0';
+            int id = 0;
+            if (!(dados >> marcador >> id) || marcador != '#' || id <= 0
+                || !ids.insert(id).second) {
+                std::cerr << "ID ausente ou duplicado no save: " << id
+                          << std::endl;
+                return false;
+            }
+        }
+        return true;
+    }
+
+    template <typename T>
+    bool validarRegistros(const std::vector<std::string>& registros) {
+        for (std::vector<std::string>::const_iterator it = registros.begin();
+             it != registros.end(); ++it) {
+            T* entidade = new T;
+            const bool valido = entidade->carregarDados(*it);
+            delete entidade;
+            if (!valido)
+                return false;
+        }
+        return true;
+    }
+
+    bool validarJogadores(const std::vector<std::string>& registros) {
+        for (std::vector<std::string>::const_iterator it = registros.begin();
+             it != registros.end(); ++it) {
+            CMD::Entidades::Personagens::Jogador* jogador =
+                new CMD::Entidades::Personagens::Jogador;
+            jogador->carregarSprite();
+            const bool valido = jogador->carregarDados(*it);
+            delete jogador;
+            if (!valido)
+                return false;
+        }
+        return true;
+    }
+}
+
 CMD::Fases::Fase::Fase():
     Ente(),
     GC(),
@@ -25,16 +115,18 @@ CMD::Fases::Fase::Fase():
     tilemap(),
     pJog1(NULL),
     pJog2(NULL),
+    faseSolicitada(0),
+    carregarAoIniciar(false),
     maxAranhasGigantes(6),
     maxPlataformas(5)
 {
     tilemap.calcularTileSize(pGG->getTamanhoJanela());
-    ///*
+    // /*
     std::cout << "Fase criada\n\ttamanho_janela: "
               << pGG->getTamanhoJanela().x << " x " << pGG->getTamanhoJanela().y
               << "\n\ttile_size: " << tilemap.getTileSize()
               << std::endl;
-    //*/
+    // */
 
     // Necessário limpar relógio, pois
     // usaria o tempo decorrido no Menu
@@ -49,6 +141,14 @@ CMD::Fases::Fase::~Fase(){
     for(it = lista_ents.inicio(); it != lista_ents.fim(); ++it)
         if((*it)->getDinamico())
             destruirEntidade(*it);
+}
+
+int CMD::Fases::Fase::getFaseSolicitada() const {
+    return faseSolicitada;
+}
+
+void CMD::Fases::Fase::setCarregarAoIniciar(bool carregar) {
+    carregarAoIniciar = carregar;
 }
 
 void CMD::Fases::Fase::incluirJogador(Entidades::Personagens::Jogador* jogador) {
@@ -66,7 +166,8 @@ void CMD::Fases::Fase::incluirJogador(Entidades::Personagens::Jogador* jogador) 
     atualizarAlvosBruxas();
 
     const float escala = 2 * tilemap.getTileSize() / (float) jogador->getAltura();
-    jogador->getFig()->setScale(escala, escala);
+    if(jogador->getFig()->getScale() == sf::Vector2f(1.f, 1.f))
+        jogador->getFig()->setScale(escala, escala);
     std::cout << "Fase::incluirJogador() setScale " << escala << std::endl;
 
     const sf::Vector2u posicao =
@@ -83,6 +184,302 @@ void CMD::Fases::Fase::executarEntidades() {
         if (*it != NULL)
             (*it)->executar();
     }
+}
+
+void CMD::Fases::Fase::salvarEntidades() {
+    Listas::Lista<Entidades::Entidade>::Iterador it;
+    std::ofstream faseArquivo("save/Fase.txt", std::ios::out | std::ios::trunc);
+    if (!faseArquivo) {
+        std::cerr << "erro ao salvar identificador da fase" << std::endl;
+        return;
+    }
+    faseArquivo << id << "\n";
+    faseArquivo.close();
+    if (!faseArquivo) {
+        std::cerr << "erro ao gravar identificador da fase" << std::endl;
+        return;
+    }
+
+    const char* arquivos[] = {
+        "save/Jogador.txt", "save/AranhaGigante.txt", "save/OlhoVoador.txt",
+        "save/Bruxa.txt", "save/Plataforma.txt", "save/Abobora.txt",
+        "save/Cogumelo.txt", "save/Projetil.txt", "save/Chao.txt"
+    };
+    for (std::size_t i = 0; i < sizeof(arquivos) / sizeof(arquivos[0]); ++i) {
+        if (!limparArquivo(arquivos[i]))
+            return;
+    }
+    std::size_t quantidades[] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
+    std::set<int> idsSalvos;
+    for (it = lista_ents.inicio(); it != lista_ents.fim(); ++it) {
+        if (*it == NULL || !(*it)->deveSalvar())
+            continue;
+
+        if ((*it)->getId() <= 0 || !idsSalvos.insert((*it)->getId()).second) {
+            std::cerr << "ID ausente ou duplicado ao salvar entidade: "
+                      << (*it)->getId() << std::endl;
+            return;
+        }
+
+        if (dynamic_cast<Entidades::Personagens::Jogador*>(*it) != NULL)
+            ++quantidades[0];
+        else if (dynamic_cast<Entidades::Personagens::AranhaGigante*>(*it) != NULL)
+            ++quantidades[1];
+        else if (dynamic_cast<Entidades::Personagens::OlhoVoador*>(*it) != NULL)
+            ++quantidades[2];
+        else if (dynamic_cast<Entidades::Personagens::Bruxa*>(*it) != NULL)
+            ++quantidades[3];
+        else if (dynamic_cast<Entidades::Obstaculos::Plataforma*>(*it) != NULL)
+            ++quantidades[4];
+        else if (dynamic_cast<Entidades::Obstaculos::Abobora*>(*it) != NULL)
+            ++quantidades[5];
+        else if (dynamic_cast<Entidades::Obstaculos::Cogumelo*>(*it) != NULL)
+            ++quantidades[6];
+        else if (dynamic_cast<Entidades::Projetil*>(*it) != NULL)
+            ++quantidades[7];
+        else if (dynamic_cast<Entidades::Chao*>(*it) != NULL)
+            ++quantidades[8];
+        (*it)->salvar();
+    }
+
+    std::vector<std::string> validacao;
+    for (std::size_t i = 0; i < sizeof(arquivos) / sizeof(arquivos[0]); ++i) {
+        if (!lerRegistros(arquivos[i], validacao))
+            return;
+        if (validacao.size() != quantidades[i]) {
+            std::cerr << "quantidade de registros inválida em "
+                      << arquivos[i] << std::endl;
+            return;
+        }
+    }
+    std::cout << "Save por tipo concluído" << std::endl;
+}
+
+void CMD::Fases::Fase::carregarEntidades() {
+    std::ifstream faseArquivo("save/Fase.txt");
+    int idFaseSalva;
+    char extra;
+    if (!faseArquivo || !(faseArquivo >> idFaseSalva)
+        || (faseArquivo >> extra)
+        || (idFaseSalva != -1 && idFaseSalva != -2)) {
+        std::cerr << "identificador de fase inválido ou ausente no save"
+                  << std::endl;
+        return;
+    }
+    if (idFaseSalva != id) {
+        faseSolicitada = idFaseSalva;
+        return;
+    }
+    faseSolicitada = 0;
+
+    std::vector<std::string> jogadores;
+    std::vector<std::string> aranhas;
+    std::vector<std::string> olhos;
+    std::vector<std::string> bruxas;
+    std::vector<std::string> plataformas;
+    std::vector<std::string> aboboras;
+    std::vector<std::string> cogumelos;
+    std::vector<std::string> projeteis;
+    std::vector<std::string> chao;
+    if (!lerRegistros("save/Jogador.txt", jogadores)
+        || !lerRegistros("save/AranhaGigante.txt", aranhas)
+        || !lerRegistros("save/OlhoVoador.txt", olhos)
+        || !lerRegistros("save/Bruxa.txt", bruxas)
+        || !lerRegistros("save/Plataforma.txt", plataformas)
+        || !lerRegistros("save/Abobora.txt", aboboras)
+        || !lerRegistros("save/Cogumelo.txt", cogumelos)
+        || !lerRegistros("save/Projetil.txt", projeteis)
+        || !lerRegistros("save/Chao.txt", chao))
+        return;
+
+    const std::size_t quantidadeJogadores =
+        (pJog1 != NULL ? 1u : 0u) + (pJog2 != NULL ? 1u : 0u);
+    if (jogadores.size() != quantidadeJogadores) {
+        std::cerr << "quantidade de jogadores do save não corresponde à fase"
+                  << std::endl;
+        return;
+    }
+    std::set<int> ids;
+    if (!adicionarIds(jogadores, ids)
+        || !adicionarIds(aranhas, ids)
+        || !adicionarIds(olhos, ids)
+        || !adicionarIds(bruxas, ids)
+        || !adicionarIds(plataformas, ids)
+        || !adicionarIds(aboboras, ids)
+        || !adicionarIds(cogumelos, ids)
+        || !adicionarIds(projeteis, ids)
+        || !adicionarIds(chao, ids))
+        return;
+    if (!validarJogadores(jogadores)
+        || !validarRegistros<Entidades::Personagens::AranhaGigante>(aranhas)
+        || !validarRegistros<Entidades::Personagens::OlhoVoador>(olhos)
+        || !validarRegistros<Entidades::Personagens::Bruxa>(bruxas)
+        || !validarRegistros<Entidades::Obstaculos::Plataforma>(plataformas)
+        || !validarRegistros<Entidades::Obstaculos::Abobora>(aboboras)
+        || !validarRegistros<Entidades::Obstaculos::Cogumelo>(cogumelos)
+        || !validarRegistros<Entidades::Projetil>(projeteis)
+        || !validarRegistros<Entidades::Chao>(chao))
+        return;
+
+    std::size_t indiceJogador = 0;
+    if (pJog1 != NULL && !pJog1->carregarDados(jogadores[indiceJogador++]))
+        return;
+    if (pJog2 != NULL && !pJog2->carregarDados(jogadores[indiceJogador++]))
+        return;
+
+    GC.limparEntidadesDaFase();
+    std::vector<Entidades::Entidade*> antigas;
+    Listas::Lista<Entidades::Entidade>::Iterador it;
+    for (it = lista_ents.inicio(); it != lista_ents.fim(); ++it) {
+        if (*it != NULL && (*it)->getDinamico()
+            && dynamic_cast<Entidades::Personagens::Jogador*>(*it) == NULL)
+            antigas.push_back(*it);
+    }
+    for (std::vector<Entidades::Entidade*>::iterator antigo = antigas.begin();
+         antigo != antigas.end(); ++antigo) {
+        lista_ents.remover(*antigo);
+        destruirEntidade(*antigo);
+    }
+
+    std::vector<Entidades::Personagens::AranhaGigante*> aranhasCarregadas;
+    std::vector<Entidades::Personagens::Bruxa*> bruxasCarregadas;
+    std::vector<Entidades::Projetil*> projeteisCarregados;
+    std::vector<Entidades::Obstaculos::Plataforma*> plataformasCarregadas;
+
+    for (std::size_t i = 0; i < aranhas.size(); ++i) {
+        Entidades::Personagens::AranhaGigante* entidade =
+            new Entidades::Personagens::AranhaGigante;
+        if (!entidade->carregarDados(aranhas[i])) {
+            delete entidade;
+            return;
+        }
+        incluirEntidadeCarregada(entidade);
+        aranhasCarregadas.push_back(entidade);
+    }
+    for (std::size_t i = 0; i < olhos.size(); ++i) {
+        Entidades::Personagens::OlhoVoador* entidade =
+            new Entidades::Personagens::OlhoVoador;
+        if (!entidade->carregarDados(olhos[i])) {
+            delete entidade;
+            return;
+        }
+        incluirEntidadeCarregada(entidade);
+    }
+    for (std::size_t i = 0; i < bruxas.size(); ++i) {
+        Entidades::Personagens::Bruxa* entidade =
+            new Entidades::Personagens::Bruxa;
+        if (!entidade->carregarDados(bruxas[i])) {
+            delete entidade;
+            return;
+        }
+        incluirEntidadeCarregada(entidade);
+        entidade->setAlvos(pJog1, pJog2);
+        bruxasCarregadas.push_back(entidade);
+    }
+    for (std::size_t i = 0; i < plataformas.size(); ++i) {
+        Entidades::Obstaculos::Plataforma* entidade =
+            new Entidades::Obstaculos::Plataforma;
+        if (!entidade->carregarDados(plataformas[i])) {
+            delete entidade;
+            return;
+        }
+        incluirEntidadeCarregada(entidade);
+        entidade->reconectarJogadores(pJog1, pJog2);
+        plataformasCarregadas.push_back(entidade);
+    }
+    for (std::size_t i = 0; i < aboboras.size(); ++i) {
+        Entidades::Obstaculos::Abobora* entidade =
+            new Entidades::Obstaculos::Abobora;
+        if (!entidade->carregarDados(aboboras[i])) {
+            delete entidade;
+            return;
+        }
+        incluirEntidadeCarregada(entidade);
+    }
+    for (std::size_t i = 0; i < cogumelos.size(); ++i) {
+        Entidades::Obstaculos::Cogumelo* entidade =
+            new Entidades::Obstaculos::Cogumelo;
+        if (!entidade->carregarDados(cogumelos[i])) {
+            delete entidade;
+            return;
+        }
+        incluirEntidadeCarregada(entidade);
+        entidade->reconectarJogadores(pJog1, pJog2);
+    }
+    for (std::size_t i = 0; i < projeteis.size(); ++i) {
+        Entidades::Projetil* entidade = new Entidades::Projetil;
+        if (!entidade->carregarDados(projeteis[i])) {
+            delete entidade;
+            return;
+        }
+        incluirEntidadeCarregada(entidade);
+        projeteisCarregados.push_back(entidade);
+    }
+    for (std::size_t i = 0; i < chao.size(); ++i) {
+        Entidades::Chao* entidade = new Entidades::Chao;
+        if (!entidade->carregarDados(chao[i])) {
+            delete entidade;
+            return;
+        }
+        incluirEntidadeCarregada(entidade);
+    }
+
+    for (std::vector<Entidades::Personagens::Bruxa*>::iterator bruxa =
+             bruxasCarregadas.begin();
+         bruxa != bruxasCarregadas.end(); ++bruxa) {
+        bool encontrouProjetil = false;
+        for (std::vector<Entidades::Projetil*>::iterator projetil =
+                 projeteisCarregados.begin();
+             projetil != projeteisCarregados.end(); ++projetil) {
+            if ((*projetil)->getId() == (*bruxa)->getIdProjetilSalvo()) {
+                (*bruxa)->setProjetil(*projetil);
+                encontrouProjetil = true;
+                break;
+            }
+        }
+        if (!encontrouProjetil) {
+            std::cerr << "save inconsistente: projétil referenciado pela Bruxa "
+                      << (*bruxa)->getIdProjetilSalvo() << " não encontrado"
+                      << std::endl;
+            return;
+        }
+    }
+
+    for (std::vector<Entidades::Personagens::AranhaGigante*>::iterator aranha =
+             aranhasCarregadas.begin();
+         aranha != aranhasCarregadas.end(); ++aranha) {
+        for (std::vector<Entidades::Obstaculos::Plataforma*>::iterator plataforma =
+                 plataformasCarregadas.begin();
+             plataforma != plataformasCarregadas.end(); ++plataforma)
+            (*aranha)->reconectarPlataforma(*plataforma);
+    }
+    std::cout << "Save carregado" << std::endl;
+}
+
+void CMD::Fases::Fase::incluirEntidadeCarregada (
+    Entidades::Entidade* entidade) {
+    if (entidade == NULL)
+        return;
+
+    entidade->setDinamico(true);
+    lista_ents.incluir(entidade);
+
+    Entidades::Personagens::Inimigo* inimigo =
+        dynamic_cast<Entidades::Personagens::Inimigo*>(entidade);
+    Entidades::Obstaculos::Obstaculo* obstaculo =
+        dynamic_cast<Entidades::Obstaculos::Obstaculo*>(entidade);
+    Entidades::Projetil* projetil =
+        dynamic_cast<Entidades::Projetil*>(entidade);
+    Entidades::Chao* chao =
+        dynamic_cast<Entidades::Chao*>(entidade);
+    if (inimigo != NULL)
+        GC.incluirInimigo(inimigo);
+    else if (obstaculo != NULL)
+        GC.incluirObstaculo(obstaculo);
+    else if (projetil != NULL)
+        GC.incluirProjetil(projetil);
+    else if (chao != NULL)
+        GC.incluirChao(chao);
 }
 
 void CMD::Fases::Fase::atualizarAlvosBruxas() {
@@ -130,6 +527,7 @@ void CMD::Fases::Fase::desenharVidas() {
     vidas.setString(texto);
     pGG->desenharTexto(vidas);
 }
+
 
 void CMD::Fases::Fase::removerInimigosMortos() {
     bool removeuInimigo;
@@ -247,7 +645,7 @@ void CMD::Fases::Fase::criarPlataforma(sf::Vector2u pos) {
                     - (pPlataforma->getAltura() + aranha->getAltura()) / 2.f
             });
             encontrouAranha = true;
-            aranha->serNaPlataforma(true);
+            aranha->setNaPlataforma(true);
             //aranha->perderPlataforma();
         }
     }
@@ -310,11 +708,13 @@ void CMD::Fases::Fase::criarCenario() {
                 pChao = new Entidades::Chao(tipo);
                 pChao->getFig()->setScale(escala, escala);
                 pChao->setPosicao(tilemap.getCentroTile(pos));
+                pChao->setDinamico(true);
                 // Incluir chão na lista de entidades
                 lista_ents.incluir(static_cast<Entidades::Entidade*>(pChao));
                 GC.incluirChao(pChao);
             }
-            /* // Usado para testes
+            // Usado para teste
+            /*
             else if (tipo == INVALIDO) {
                 pChao = new Entidades::Chao(CPU2);
                 sf::Texture* pT = new sf::Texture;
@@ -327,8 +727,8 @@ void CMD::Fases::Fase::criarCenario() {
             }
             */
             else {
-                std::cerr << "Nenhum tipo além de chão implementado em Fase::criarCenario"
-                          << ", " << tipo
+                std::cerr << "Tipo não implementado em Fase::criarCenario"
+                          << ": " << tipo
                           << std::endl;
             }
         }

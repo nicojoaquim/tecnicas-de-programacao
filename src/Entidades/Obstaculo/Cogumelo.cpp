@@ -80,8 +80,66 @@ void CMD::Entidades::Obstaculos::Cogumelo::obstaculizar(Personagens::Jogador *p)
         }
     }
 }
-void CMD::Entidades::Obstaculos::Cogumelo::salvar(){
 
+void CMD::Entidades::Obstaculos::Cogumelo::salvarDataBuffer() {
+    Entidades::Obstaculos::Obstaculo::salvarDataBuffer();
+    buffer << "Cogumelo\n"
+           << densidade << "\n"
+           << escalaInicial.x << " " << escalaInicial.y << "\n"
+           << fatorEscala << "\n"
+           << escalaInicializada << "\n"
+           << crescendo << "\n"
+           << cooldownDano.size() << "\n";
+    for (std::map<Personagens::Jogador*, float>::const_iterator it = cooldownDano.begin();
+         it != cooldownDano.end(); ++it)
+        buffer << it->first->getId() << " " << it->second << "\n";
+}
+
+void CMD::Entidades::Obstaculos::Cogumelo::carregarDataBuffer() {
+    Entidades::Obstaculos::Obstaculo::carregarDataBuffer();
+    std::string str;
+    buffer >> str;
+    if (str != std::string("Cogumelo")) {
+        std::cerr << "erro: dados inválidos em Cogumelo::carregarDataBuffer()" << std::endl;
+        buffer.setstate(std::ios::failbit);
+        return;
+    }
+
+    buffer >> densidade;
+    buffer >> escalaInicial.x >> escalaInicial.y;
+    buffer >> fatorEscala;
+    buffer >> escalaInicializada;
+    buffer >> crescendo;
+    std::size_t quantidade;
+    buffer >> quantidade;
+    cooldownsSalvos.clear();
+    for (std::size_t i = 0; i < quantidade; ++i) {
+        int jogador;
+        float tempo;
+        buffer >> jogador >> tempo;
+        cooldownsSalvos.push_back(std::make_pair(jogador, tempo));
+    }
+}
+
+void CMD::Entidades::Obstaculos::Cogumelo::salvar() {
+    salvarEmArquivo("save/Cogumelo.txt");
+}
+
+void CMD::Entidades::Obstaculos::Cogumelo::carregar() {
+
+}
+
+void CMD::Entidades::Obstaculos::Cogumelo::reconectarJogadores(
+    Personagens::Jogador* jogador1, Personagens::Jogador* jogador2) {
+    cooldownDano.clear();
+    for (std::vector<std::pair<int, float> >::const_iterator it = cooldownsSalvos.begin();
+         it != cooldownsSalvos.end(); ++it) {
+        Personagens::Jogador* jogador =
+            jogador1 != NULL && jogador1->getId() == it->first
+            ? jogador1 : jogador2;
+        if (jogador != NULL && jogador->getId() == it->first)
+            cooldownDano[jogador] = it->second;
+    }
 }
 
 void CMD::Entidades::Obstaculos::Cogumelo::acao(){

@@ -3,8 +3,8 @@
 #include "../Ente.h"
 #include "../Coordenadas.h"
 #include <SFML/System/Vector2.hpp>
-#include <sstream>
-#include <fstream>
+
+#include "../organiza.h"
 
 // Usado para testar se é um vetor válido
 #define INEXISTENTE (Vector2f(-99999999.f,-99999999.f))
@@ -15,10 +15,10 @@ namespace CMD
         class Entidade: public Ente
         {
         protected:
-            //std::ostream & buffer;
-            std::ostringstream buffer;
+            std::stringstream buffer;
             sf::Vector2f velocidade;
             bool dinamico;
+            bool deve_salvar;
 
         public:
             Entidade();
@@ -26,6 +26,8 @@ namespace CMD
 
             virtual void executar() = 0;
             virtual void salvar() = 0;
+            virtual void carregar() = 0;
+            bool carregarDados(const std::string& dados);
 
             void atribuirSprite(sf::Sprite* Fig);
 
@@ -45,12 +47,15 @@ namespace CMD
 
             void setDinamico(bool dim);
             const bool getDinamico() const;
+            const bool deveSalvar() const;
 
             //sf::Vector2f& operator+=(sf::Vector2f& movimento);
             void mover(sf::Vector2f movimento);
 
         protected:
-            void salvarDataBuffer();
+            virtual void salvarDataBuffer();
+            virtual void carregarDataBuffer();
+            void salvarEmArquivo(const char* caminho);
         };
     }
 }

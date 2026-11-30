@@ -182,7 +182,9 @@ void CMD::Menu::desenha(){
 void CMD::Menu::carregarTextsRanking() {
     rankingTexts.clear();
     const sf::Vector2u tamanho = pGG->getTamanhoJanela();
-    const std::vector<RegistroRanking> registros = carregarRanking();
+    Ranking ranking;
+    ranking.carregar();
+    const std::vector<RegistroRanking>& registros = ranking.getRegistros();
 
     sf::Text titulo("RANKING", fonte, 64);
     titulo.setFillColor(sf::Color::White);

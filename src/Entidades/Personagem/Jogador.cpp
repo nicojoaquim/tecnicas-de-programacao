@@ -10,11 +10,9 @@
 
 using sf::Keyboard;
 using sf::Vector2f;
-using std::cerr;
-using std::endl;
 
 CMD::Entidades::Personagens::Jogador::Jogador():
-    Jogador(1, sf::String(""))
+    Jogador(1, sf::String("Sem nome"))
 {
 }
 
@@ -67,7 +65,7 @@ void CMD::Entidades::Personagens::Jogador::carregarSprite() {
 //baseado na colisão de Hilze Vonck
 bool CMD::Entidades::Personagens::Jogador::colidir(Personagens::Inimigo* pIn) {
     if (pIn == NULL) {
-        cerr << "Inimigo nulo" << endl;
+        std::cerr << "Inimigo nulo" << std::endl;
         return false;
     }
 
@@ -116,25 +114,76 @@ void CMD::Entidades::Personagens::Jogador::executar() {
 
 void CMD::Entidades::Personagens::Jogador::salvarDataBuffer() {
     Personagem::salvarDataBuffer();
-    buffer << "Jogador\n\t"
-           << pontos << "\n\t"
-           << jogador << "\n\t"
-           << "\"" << nome.getString().toAnsiString() << "\"\n\t"
-           << recuando << "\n\t"
-           << pegajoso << "\n\t"
+
+    buffer << "Jogador\n"
+           << pontos << "\n"
+           << jogador << "\n"
+           //<< nome.getString().getSize() << "\n"
+           << nome.getString().toAnsiString() << "\n"
+           << recuando << "\n"
+           << pegajoso << "\n"
            << tempoInvulneravel << "\n";
-           // << std::endl;
+}
+
+void CMD::Entidades::Personagens::Jogador::carregarDataBuffer() {
+    Personagem::carregarDataBuffer();
+    std::cout << "Leitura do jogador\n";
+
+    std::string str;
+    buffer >> str;
+    if (str != std::string("Jogador")) {
+        std::cerr << "erro: dados inválidos em Jogador::carregarDataBuffer()" << std::endl;
+        buffer.setstate(std::ios::failbit);
+        return;
+    }
+
+    buffer >> pontos;
+    buffer >> jogador;
+
+    //int size_nome;
+    //buffer >> size_nome;
+    str.clear();
+    std::getline(buffer, str);
+    std::getline(buffer, str);
+    nome.setString(sf::String(str));
+
+    buffer >> recuando;
+    buffer >> pegajoso;
+    buffer >> tempoInvulneravel;
 }
 
 void CMD::Entidades::Personagens::Jogador::salvar() {
-    std::ofstream arquivo("save/Jogador.txt");//, std::ios::out | std::ios::trunc);
-    if (!arquivo) {
-        std::cerr << "erro ao carregar arquivo em salvar()" << std::endl;
+    salvarEmArquivo("save/Jogador.txt");
+}
+
+void CMD::Entidades::Personagens::Jogador::carregar() {}
+void CMD::Entidades::Personagens::Jogador::carregar(std::ifstream& arquivo) {
+    std::string linha;
+    std::istringstream tamanhoStream;
+    std::size_t tamanho;
+    char extra;
+    if (!std::getline(arquivo, linha)) {
+        std::cerr << "erro: não há registro para carregar em Jogador::carregar()"
+                  << std::endl;
+        return;
     }
 
-    Jogador::salvarDataBuffer();
+    tamanhoStream.str(linha);
+    if (!(tamanhoStream >> tamanho) || (tamanhoStream >> extra)
+        || tamanho > 16 * 1024 * 1024) {
+        std::cerr << "erro: tamanho inválido em Jogador::carregar()" << std::endl;
+        return;
+    }
 
-    arquivo << buffer.str();
+    std::string dados(tamanho, '\0');
+    if (tamanho > 0)
+        arquivo.read(&dados[0], static_cast<std::streamsize>(tamanho));
+    if (!arquivo) {
+        std::cerr << "erro: registro incompleto em Jogador::carregar()" << std::endl;
+        return;
+    }
+
+    carregarDados(dados);
 }
 
 int & CMD::Entidades::Personagens::Jogador::operator++(){
@@ -147,6 +196,10 @@ int CMD::Entidades::Personagens::Jogador::getPontos() const {
 
 void CMD::Entidades::Personagens::Jogador::setPegajoso(bool estado) {
     pegajoso = estado;
+}
+
+int CMD::Entidades::Personagens::Jogador::getJogador() const {
+    return jogador;
 }
 
 void CMD::Entidades::Personagens::Jogador::receberDanoDeInimigo(
@@ -185,6 +238,7 @@ void CMD::Entidades::Personagens::Jogador::setJogador(int jogadorX) {
 void CMD::Entidades::Personagens::Jogador::mover() {
     sf::Vector2f dv(0, 0);
     float dt = Gerenciador::Tempo::getSegundos();
+    const float velocidadeVerticalAntes = velocidade.y;
     float ts = Tilemap::getTileSize();
     tempoInvulneravel = std::max(0.f, tempoInvulneravel - dt);
     const bool movimentoLento = pegajoso;
@@ -199,7 +253,8 @@ void CMD::Entidades::Personagens::Jogador::mover() {
     const Keyboard::Key teclaDireita = (jogador == 1) ? Keyboard::Right : Keyboard::D;
 
     if (esta_no_chao && Keyboard::isKeyPressed(teclaPular)) {
-            velocidade.y -= 10*Tilemap::getTileSize();
+            //velocidade.y -= 900.;
+            velocidade.y -= 16*Tilemap::getTileSize();
             esta_no_chao = false;
     }
 
@@ -251,7 +306,10 @@ void CMD::Entidades::Personagens::Jogador::mover() {
         }
     }
 
-    Entidade::mover(velocidade*dt);
+    Entidade::mover({
+        velocidade.x * dt,
+        (velocidade.y - velocidadeVerticalAntes) * dt
+    });
     //std::cout << velocidade.x << "\t" << velocidade.y << "\t"<< std::endl;
 }
 
