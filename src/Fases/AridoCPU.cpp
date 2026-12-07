@@ -207,7 +207,7 @@ void CMD::Fases::AridoCPU::criarAmbiente()
             tilemap.incluir(CPU0, {i, j});
             tilemap.incluir(CPU1, {i, j+1});
         }
-        for (i = 36; i <= 47; i++) {
+        for (i = 38; i <= 47; i++) {
             tilemap.incluir(CPU0, {i, j});
             tilemap.incluir(CPU1, {i, j+1});
         }

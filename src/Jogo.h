@@ -7,7 +7,8 @@
 #include "Entidades/Chao.h"//temporario
 #include "Menu.h"
 #include "Fases/Fase.h"
-
+//base do jogo inspirado no diagrama de classe do Professor/Doutor Jean Marcelo Simão
+// diagrama posteriormente adaptado também
 namespace CMD
 {
     enum Tela {

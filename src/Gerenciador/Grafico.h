@@ -9,7 +9,7 @@
 #define RETRO_LINES "assets/imagens/retro-lines.png"
 
 #define TIPOS_TILES_CHAO 12
-
+//sprites pego de https://v3x3d.itch.io/retro-lines
 namespace CMD
 {
     class Ente;

@@ -3,7 +3,8 @@
 #include <vector>
 #include <list>
 #include <set>
-
+// ideia geral apresentada pelo peteco
+//mas implementação inspirada por https://www.youtube.com/watch?v=l2iCYCLi6MU
 namespace CMD
 {
     namespace Entidades
