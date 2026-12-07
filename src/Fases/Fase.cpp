@@ -185,7 +185,8 @@ void CMD::Fases::Fase::executarEntidades() {
             (*it)->executar();
     }
 }
-
+// além do peteco ter apresentado o conceito
+//inspirado em https://www.learncpp.com/cpp-tutorial/basic-file-io/
 void CMD::Fases::Fase::salvarEntidades() {
     Listas::Lista<Entidades::Entidade>::Iterador it;
     std::ofstream faseArquivo("save/Fase.txt", std::ios::out | std::ios::trunc);

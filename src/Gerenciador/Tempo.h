@@ -3,7 +3,8 @@
 #include <SFML/System.hpp>
 
 // Tempo é uma classe singleton
-
+// conceito apresentado na oficina do peteco
+// que é inspirado no livro do Gang of Four
 namespace CMD
 {
     namespace Gerenciador

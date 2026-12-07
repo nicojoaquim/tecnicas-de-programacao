@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../organiza.h"
-
+//iterador inspirado em https://refactoring.guru/design-patterns/iterator/cpp/example
 namespace CMD
 {
     namespace Listas

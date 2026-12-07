@@ -2,7 +2,7 @@
 
 #include "Ente.h"
 #include "organiza.h"
-
+// menu baseado em https://terminalroot.com.br/2022/05/como-criar-um-game-menu-com-cpp-e-sfml.html
 namespace CMD
 {
     class Jogo;
